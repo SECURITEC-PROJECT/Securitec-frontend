@@ -77,7 +77,7 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
   const [importing, setImporting] = useState(false)
   const [error, setError] = useState('')
   const [selectedPostId, setSelectedPostId] = useState('')
-  const [step, setStep] = useState<'setup' | 'import'>('setup')
+  const [step, setStep] = useState<'setup' | 'import' | 'select'>('import')
   const [copied, setCopied] = useState(false)
 
   const normalizeName = (value: string) =>
@@ -93,7 +93,12 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
       setTabs(loaded.tabs)
       // Toutes les feuilles sont proposées ; l'utilisateur décoche celles à ignorer.
       setSelected(new Set(loaded.tabs.map((tab) => tab.title)))
-      if (loaded.tabs.length === 0) setError('Ce Google Sheets ne contient aucune feuille.')
+      if (loaded.tabs.length === 0) {
+        setStep('import')
+        setError('Ce Google Sheets ne contient aucune feuille.')
+      } else {
+        setStep('select')
+      }
     } catch (failure) {
       setTabs(undefined)
       setSelected(new Set())
@@ -176,13 +181,16 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
 
   const navigation = (
     <nav className={styles.sideNav} aria-label="Étapes d’importation">
-      <button type="button" className={step === 'setup' ? styles.navItemActive : styles.navItem} aria-current={step === 'setup' ? 'step' : undefined} onClick={() => { setResults(undefined); setError(''); setStep('setup') }}>
-        <span className={styles.navNumber}>1</span>
-        <span><strong>Configuration</strong><small>Synchronisation</small></span>
-      </button>
       <button type="button" className={step === 'import' ? styles.navItemActive : styles.navItem} aria-current={step === 'import' ? 'step' : undefined} onClick={() => { setResults(undefined); setError(''); setStep('import') }}>
+        <span className={styles.navNumber}>1</span>
+        <span><strong>Formulaire d’import</strong><small>Lien Google Sheets</small></span>
+      </button>
+      <button type="button" className={step === 'select' ? styles.navItemActive : styles.navItem} aria-current={step === 'select' ? 'step' : undefined} disabled={!tabs?.length} onClick={() => { setResults(undefined); setError(''); if (tabs?.length) setStep('select') }}>
         <span className={styles.navNumber}>2</span>
-        <span><strong>Formulaire d’import</strong><small>Sélection des feuilles</small></span>
+        <span><strong>Sélection des feuilles</strong><small>Choisir les onglets</small></span>
+      </button>
+      <button type="button" className={step === 'setup' ? styles.navUtilityActive : styles.navUtility} aria-current={step === 'setup' ? 'step' : undefined} onClick={() => { setResults(undefined); setError(''); setStep('setup') }}>
+        Guide de synchronisation
       </button>
     </nav>
   )
@@ -272,8 +280,8 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
   return (
     <div className={styles.stack}>
       {navigation}
-      {posts && posts.length === 0 && <p className={styles.error}>Aucun poste actif disponible pour ce site.</p>}
-      {posts && posts.length > 0 && (
+      {step === 'import' && posts && posts.length === 0 && <p className={styles.error}>Aucun poste actif disponible pour ce site.</p>}
+      {step === 'import' && posts && posts.length > 0 && (
         <Select
           label="Poste de garde"
           value={selectedPostId}
@@ -281,19 +289,39 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
           options={posts.map((post) => ({ value: post.id, label: post.name }))}
         />
       )}
-      <form className={styles.form} onSubmit={loadTabs}>
-        <TextField
-          label="Lien du Google Sheets"
-          placeholder="https://docs.google.com/spreadsheets/d/…"
-          autoFocus
-          value={url}
-          onChange={(event) => setUrl(event.target.value)}
-        />
-        <Button type="submit" disabled={loading || !url.trim()}>
-          {loading ? 'Lecture…' : 'Importer'}
-        </Button>
-      </form>
-      <p className={styles.hint}>Collez le lien du document, puis cliquez sur « Importer » pour afficher ses feuilles (onglets). Le document doit être partagé en lecture.</p>
+      {step === 'select' && tabs && tabs.length > 0 ? (
+        <div className={styles.loadedDocument}>
+          <span className={styles.documentUrl} title={url}>{url}</span>
+          <button
+            type="button"
+            className={styles.changeDocument}
+            onClick={() => {
+              setTabs(undefined)
+              setSelected(new Set())
+              setError('')
+              setStep('import')
+            }}
+          >
+            Modifier le lien
+          </button>
+        </div>
+      ) : (
+        <>
+          <form className={styles.form} onSubmit={loadTabs}>
+            <TextField
+              label="Lien du Google Sheets"
+              placeholder="https://docs.google.com/spreadsheets/d/…"
+              autoFocus
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+            />
+            <Button type="submit" disabled={loading || !url.trim()}>
+              {loading ? 'Lecture…' : 'Importer'}
+            </Button>
+          </form>
+          <p className={styles.hint}>Collez le lien du document, puis cliquez sur « Importer » pour afficher ses feuilles (onglets). Le document doit être partagé en lecture.</p>
+        </>
+      )}
 
       {error && (
         <p className={styles.error} role="alert">
@@ -301,7 +329,7 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
         </p>
       )}
 
-      {tabs && tabs.length > 0 && (
+      {step === 'select' && tabs && tabs.length > 0 && (
         <>
           <div className={styles.listHead}>
             <strong className={styles.listTitle}>

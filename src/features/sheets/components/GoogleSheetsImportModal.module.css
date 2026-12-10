@@ -86,6 +86,26 @@
   border-bottom: 1px solid var(--color-border-soft);
 }
 
+.navUtility,
+.navUtilityActive {
+  align-self: flex-start;
+  margin: 2px 0 0 8px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--color-info);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.navUtilityActive {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .navItem,
 .navItemActive {
   display: flex;
@@ -106,6 +126,11 @@
   border-color: var(--color-primary-light);
   background: linear-gradient(120deg, var(--color-primary-soft), var(--color-surface));
   box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.navItem:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .navNumber {
@@ -196,6 +221,42 @@
 .form input {
   width: 100%;
   min-width: 0;
+}
+
+.loadedDocument {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--color-border-soft);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.documentUrl {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.changeDocument {
+  flex: 0 0 auto;
+  padding: 4px 0 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.changeDocument:hover {
+  text-decoration: underline;
 }
 
 .hint {
