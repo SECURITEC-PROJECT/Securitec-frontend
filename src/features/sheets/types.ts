@@ -87,6 +87,7 @@ export type GoogleSheetImportStatus = 'success' | 'partial' | 'empty' | 'error'
 export interface GoogleSheetImportResult {
   title: string
   gid?: string
+  sheetId?: string
   status: GoogleSheetImportStatus
   imported: number
   ignored: number

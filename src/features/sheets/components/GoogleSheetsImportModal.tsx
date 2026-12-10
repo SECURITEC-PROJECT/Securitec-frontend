@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Badge, Button, Checkbox, Modal, Select, TextField } from '../../../components/ui'
-import { fetchGoogleSheetTabs, importAndCreateGoogleSheetTabs, importGoogleSheetTabs } from '../services/sheets'
+import { fetchGoogleSheetTabs, fetchGoogleSheetsSyncSetup, importAndCreateGoogleSheetTabs, importGoogleSheetTabs } from '../services/sheets'
+import { BASE_URL } from '../../../lib/api'
 import type { GoogleSheetImportResult, GoogleSheetImportStatus, GoogleSheetTab } from '../types'
 import styles from './GoogleSheetsImportModal.module.css'
 
@@ -58,6 +59,8 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
   const [importing, setImporting] = useState(false)
   const [error, setError] = useState('')
   const [selectedPostId, setSelectedPostId] = useState('')
+  const [step, setStep] = useState<'setup' | 'import'>('setup')
+  const [copied, setCopied] = useState(false)
 
   const normalizeName = (value: string) =>
     value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
@@ -130,11 +133,32 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
     }
   }
 
+  const copyScript = async (sheetId?: string) => {
+    try {
+      const response = await fetch('/google-sheets-sync.gs')
+      if (!response.ok) throw new Error('Script introuvable.')
+      let script = await response.text()
+      if (sheetId) {
+        const setup = await fetchGoogleSheetsSyncSetup(sheetId, BASE_URL)
+        script = script
+          .replace("properties.getProperty('API_BASE_URL') || 'https://votre-domaine/api'", `(${JSON.stringify(setup.apiBaseUrl)})`)
+          .replace("properties.getProperty('SYNC_KEY') || ''", `(${JSON.stringify(setup.syncKey)})`)
+          .replace("properties.getProperty('SECURITEC_SHEET_ID') || ''", `(${JSON.stringify(setup.sheetId)})`)
+      }
+      await navigator.clipboard.writeText(script)
+      setCopied(true)
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : 'Impossible de copier le script.')
+    }
+  }
+
   useEffect(() => {
     if (!selectedPostId && posts?.length) setSelectedPostId(posts[0].id)
   }, [posts, selectedPostId])
 
   if (results) {
+    const setupSheetId = results.find((result) => result.status !== 'error' && result.sheetId)?.sheetId
+
     return (
       <div className={styles.stack}>
         <p className={styles.recap}>
@@ -179,6 +203,35 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
           <Button variant="secondary" onClick={() => setResults(undefined)}>
             Importer d’autres feuilles
           </Button>
+        </div>
+        {setupSheetId && (
+          <div className={styles.scriptCopy}>
+            <p>
+              Pour automatiser les importations futures, copiez le script ci-dessous dans le projet Apps Script de votre Google Sheets.
+            </p>
+            <Button variant="outline" onClick={() => void copyScript(setupSheetId)}>
+              Copier le script configuré
+            </Button>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  if (step === 'setup' && !results) {
+    return (
+      <div className={styles.stack}>
+        <ol className={styles.steps}>
+          <li><strong>Ouvrez Google Sheets</strong><span>Dans le document concerné, cliquez sur Extensions → Apps Script.</span></li>
+          <li><strong>Copiez le script SECURITEC</strong><span>Collez tout le contenu téléchargé dans le projet Apps Script, puis sauvegardez.</span></li>
+          <li><strong>Configurez les propriétés</strong><span>Ajoutez API_BASE_URL, SYNC_KEY et SECURITEC_SHEET_ID dans les propriétés du projet.</span></li>
+          <li><strong>Activez la synchronisation</strong><span>Exécutez setupTriggers une fois et autorisez le script.</span></li>
+        </ol>
+        {error && <p className={styles.error} role="alert">{error}</p>}
+        <div className={styles.actions}>
+          <Button variant="outline" onClick={onClose}>Fermer</Button>
+          <Button variant="outline" onClick={() => void copyScript()}>{copied ? 'Script copié' : 'Copier le script'}</Button>
+          <Button onClick={() => { setCopied(false); setError(''); setStep('import') }}>Continuer vers l’importation</Button>
         </div>
       </div>
     )

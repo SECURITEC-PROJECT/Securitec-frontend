@@ -57,3 +57,6 @@ export const importAndCreateGoogleSheetTabs = async (postId: string, url: string
 
 /** Signalements faits à propos d'une ligne. */
 export const fetchRowReports = async (sheetId: string, rowId: string) => (await api<{ reports: RowReport[] }>(path(sheetId, 'rows', rowId, 'reports'))).reports
+
+export const fetchGoogleSheetsSyncSetup = (sheetId: string, apiBaseUrl: string) =>
+  api<{ apiBaseUrl: string; syncKey: string; sheetId: string }>(`/google-sheets-sync/${sheetId}/setup`, { method: 'POST', body: { apiBaseUrl } })
