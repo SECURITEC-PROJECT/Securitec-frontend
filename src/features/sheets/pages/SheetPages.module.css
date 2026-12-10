@@ -7,6 +7,12 @@
   padding: 24px 16px 48px;
 }
 
+@media (min-width: 768px) {
+  .pageWithImport {
+    margin-right: calc(clamp(270px, 18vw, 370px) + 24px);
+  }
+}
+
 .status {
   padding: 24px;
   color: var(--color-muted);

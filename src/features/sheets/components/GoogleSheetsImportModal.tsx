@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Badge, Button, Checkbox, Modal, Select, TextField } from '../../../components/ui'
+import { Badge, Button, Select, TextField } from '../../../components/ui'
 import { fetchGoogleSheetTabs, fetchGoogleSheetsSyncSetup, importAndCreateGoogleSheetTabs, importGoogleSheetTabs } from '../services/sheets'
 import { BASE_URL } from '../../../lib/api'
 import type { GoogleSheetImportResult, GoogleSheetImportStatus, GoogleSheetTab } from '../types'
@@ -43,10 +43,28 @@ type ImportedSheetResult = GoogleSheetImportResult & { targetName?: string }
  * Les onglets désactivés ne sont jamais lus.
  */
 export function GoogleSheetsImportModal(props: GoogleSheetsImportModalProps) {
+  useEffect(() => {
+    if (!props.open) return
+    const handleKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && props.onClose()
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [props.open, props.onClose])
+
+  if (!props.open) return null
+
   return (
-    <Modal title="Importer un Google Sheets" open={props.open} onClose={props.onClose} width={640}>
-      <GoogleSheetsImportForm key={String(props.open)} sheetId={props.sheetId} sheets={props.sheets} posts={props.posts} onClose={props.onClose} onImported={props.onImported} />
-    </Modal>
+    <>
+      <button type="button" className={styles.mobileBackdrop} onClick={props.onClose} aria-label="Fermer le panneau d’importation" />
+      <aside className={styles.panel} role="dialog" aria-modal="false" aria-label="Importer un Google Sheets">
+        <header className={styles.panelHeader}>
+          <h2>Importer un Google Sheets</h2>
+          <button type="button" className={styles.close} onClick={props.onClose} aria-label="Fermer">×</button>
+        </header>
+        <div className={styles.panelBody}>
+          <GoogleSheetsImportForm key={String(props.open)} sheetId={props.sheetId} sheets={props.sheets} posts={props.posts} onClose={props.onClose} onImported={props.onImported} />
+        </div>
+      </aside>
+    </>
   )
 }
 
@@ -156,11 +174,25 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
     if (!selectedPostId && posts?.length) setSelectedPostId(posts[0].id)
   }, [posts, selectedPostId])
 
+  const navigation = (
+    <nav className={styles.sideNav} aria-label="Étapes d’importation">
+      <button type="button" className={step === 'setup' ? styles.navItemActive : styles.navItem} aria-current={step === 'setup' ? 'step' : undefined} onClick={() => { setResults(undefined); setError(''); setStep('setup') }}>
+        <span className={styles.navNumber}>1</span>
+        <span><strong>Configuration</strong><small>Synchronisation</small></span>
+      </button>
+      <button type="button" className={step === 'import' ? styles.navItemActive : styles.navItem} aria-current={step === 'import' ? 'step' : undefined} onClick={() => { setResults(undefined); setError(''); setStep('import') }}>
+        <span className={styles.navNumber}>2</span>
+        <span><strong>Formulaire d’import</strong><small>Sélection des feuilles</small></span>
+      </button>
+    </nav>
+  )
+
   if (results) {
     const setupSheetId = results.find((result) => result.status !== 'error' && result.sheetId)?.sheetId
 
     return (
       <div className={styles.stack}>
+        {navigation}
         <p className={styles.recap}>
           Importation terminée : {results.length} feuille{results.length > 1 ? 's' : ''} traitée{results.length > 1 ? 's' : ''}.
         </p>
@@ -221,6 +253,7 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
   if (step === 'setup' && !results) {
     return (
       <div className={styles.stack}>
+        {navigation}
         <ol className={styles.steps}>
           <li><strong>Ouvrez Google Sheets</strong><span>Dans le document concerné, cliquez sur Extensions → Apps Script.</span></li>
           <li><strong>Copiez le script SECURITEC</strong><span>Collez tout le contenu téléchargé dans le projet Apps Script, puis sauvegardez.</span></li>
@@ -229,9 +262,8 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
         </ol>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <div className={styles.actions}>
-          <Button variant="outline" onClick={onClose}>Fermer</Button>
           <Button variant="outline" onClick={() => void copyScript()}>{copied ? 'Script copié' : 'Copier le script'}</Button>
-          <Button onClick={() => { setCopied(false); setError(''); setStep('import') }}>Continuer vers l’importation</Button>
+          <Button onClick={() => { setCopied(false); setError(''); setStep('import') }}>Continuer vers le formulaire</Button>
         </div>
       </div>
     )
@@ -239,6 +271,7 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
 
   return (
     <div className={styles.stack}>
+      {navigation}
       {posts && posts.length === 0 && <p className={styles.error}>Aucun poste actif disponible pour ce site.</p>}
       {posts && posts.length > 0 && (
         <Select
@@ -271,14 +304,14 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
       {tabs && tabs.length > 0 && (
         <>
           <div className={styles.listHead}>
-            <strong>
+            <strong className={styles.listTitle}>
               {tabs.length} feuille{tabs.length > 1 ? 's' : ''} trouvée{tabs.length > 1 ? 's' : ''}
             </strong>
             <div className={styles.listActions}>
-              <button type="button" className={styles.link} onClick={() => setSelected(new Set(tabs.map((tab) => tab.title)))}>
-                Tout sélectionner
+              <button type="button" className={styles.link} onClick={() => setSelected(new Set(tabs.map((tab) => tab.title)))} disabled={selected.size === tabs.length}>
+                Tout sélectionner <span>({tabs.length})</span>
               </button>
-              <button type="button" className={styles.link} onClick={() => setSelected(new Set())}>
+              <button type="button" className={styles.link} onClick={() => setSelected(new Set())} disabled={selected.size === 0}>
                 Tout désélectionner
               </button>
             </div>
@@ -287,7 +320,10 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
           <ul className={styles.tabs}>
             {tabs.map((tab) => (
               <li key={tab.title}>
-                <Checkbox label={tab.title} checked={selected.has(tab.title)} onChange={() => toggle(tab.title)} />
+                <label className={styles.tabOption}>
+                  <input className={styles.tabCheckbox} type="checkbox" checked={selected.has(tab.title)} onChange={() => toggle(tab.title)} />
+                  <span className={styles.tabName}>{tab.title}</span>
+                </label>
                 {tab.hidden && (
                   <Badge tone="neutral" size="sm">
                     Masquée
@@ -298,11 +334,13 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
           </ul>
 
           <div className={styles.recap}>
-            <strong>Récapitulatif :</strong>{' '}
-            {selectedTabs.length === 0
-              ? 'aucune feuille sélectionnée — sélectionnez au moins une feuille.'
-              : `${selectedTabs.length} feuille${selectedTabs.length > 1 ? 's' : ''} sélectionnée${selectedTabs.length > 1 ? 's' : ''} : ${selectedTabs.map((tab) => tab.title).join(', ')}.`}
-            <span className={styles.hint}> Seules ces feuilles seront importées ; les autres seront ignorées.</span>
+            <strong>Récapitulatif</strong>
+            <span className={styles.recapCount}>
+              {selectedTabs.length === 0
+                ? 'Aucune feuille sélectionnée'
+                : `${selectedTabs.length} feuille${selectedTabs.length > 1 ? 's' : ''} sélectionnée${selectedTabs.length > 1 ? 's' : ''}`}
+            </span>
+            <span className={styles.recapHint}>Seules les feuilles cochées seront importées. Les autres seront ignorées.</span>
           </div>
 
           <div className={styles.actions}>

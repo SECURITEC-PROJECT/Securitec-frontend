@@ -51,7 +51,7 @@ export function SheetsPage() {
   for (const sheet of sheets ?? []) byPost.set(sheet.postName, [...(byPost.get(sheet.postName) ?? []), sheet])
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${importing ? styles.pageWithImport : ''}`}>
       <PageHeader title="Feuilles de saisie" subtitle={isAdmin ? `Toutes les feuilles de saisie des postes de garde de ${site.name}.` : `Les feuilles de saisie des postes de garde de ${site.name} auxquels vous êtes affecté.`} />
       {error && <p className={styles.error}>{error}</p>}
       {sheets === undefined && <p className={styles.status}>Chargement...</p>}
