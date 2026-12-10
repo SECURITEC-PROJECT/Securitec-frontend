@@ -36,9 +36,11 @@ function buildConfig(
   reportLabel: string,
   onView: (row: DirectoryRow) => void,
   highlightId: string | undefined,
+  reload: number,
 ): DirectoryConfig {
   return {
-    key: `sheet:${sheet.id}`,
+    // La clé change après un import pour recharger les lignes depuis le serveur.
+    key: `sheet:${sheet.id}:${reload}`,
     module: 'sheets',
     title: sheet.name,
     subtitle: `Poste de garde : ${sheet.postName}. Droits sur cette feuille : ${isAdmin ? 'accès complet (administrateur)' : describeRights(sheet).toLowerCase()}.`,
@@ -95,6 +97,7 @@ function buildConfig(
         values: {
           ...row.values,
           _openReports: String(row.openReports),
+          _source: row.sourceSheetName ? `Google Sheets — ${row.sourceSheetName}` : '',
           ...Object.fromEntries(Object.entries(row.fileCounts).map(([columnId, total]) => [columnId, String(total)])),
           _date: row.createdAt,
           _author: row.author ?? '',
@@ -119,6 +122,7 @@ export function SheetEntryPage() {
   const [targets, setTargets] = useState<ReportTarget[]>([])
   const [reporting, setReporting] = useState<DirectoryRow>()
   const [viewing, setViewing] = useState<DirectoryRow>()
+  const reload = 0
   // Lien d'une notification : /feuilles/:id?row=… met la ligne signalée en évidence.
   const highlightId = useSearchParams()[0].get('row') ?? undefined
 
@@ -155,8 +159,8 @@ export function SheetEntryPage() {
   const reportLabel = targets.length === 1 ? `Signaler au ${targets[0].label.toLowerCase()}` : 'Signaler au supérieur'
   const canReport = targets.length > 0
   const config = useMemo(
-    () => (sheet && allowed ? buildConfig(sheet, canAttach, isAdmin, canReport ? setReporting : undefined, reportLabel, setViewing, highlightId) : undefined),
-    [sheet, allowed, canAttach, isAdmin, canReport, reportLabel, highlightId],
+    () => (sheet && allowed ? buildConfig(sheet, canAttach, isAdmin, canReport ? setReporting : undefined, reportLabel, setViewing, highlightId, reload) : undefined),
+    [sheet, allowed, canAttach, isAdmin, canReport, reportLabel, highlightId, reload],
   )
 
   /** Résumé lisible d'une ligne pour le signalement (ses premières valeurs renseignées). */
@@ -189,14 +193,14 @@ export function SheetEntryPage() {
 
   return (
     <>
+      <DirectoryPage key={`${sheet.id}:${reload}`} config={config} />
+      {viewing && <RowDetailPanel sheet={sheet} row={viewing} onClose={() => setViewing(undefined)} />}
+      {reporting && <ReportModal sheet={sheet} row={{ id: reporting.id, summary: summarize(reporting) }} targets={targets} onClose={() => setReporting(undefined)} />}
       {can('administration.update') && (
-        <div className={styles.designLink} data-print="hide">
+        <div className={styles.sheetTools} data-print="hide">
           <Link to={`/sites/${site.id}/postes/${sheet.postId}/feuilles/${sheet.id}`}>⚙ Modifier les colonnes de cette feuille</Link>
         </div>
       )}
-      <DirectoryPage key={sheet.id} config={config} />
-      {viewing && <RowDetailPanel sheet={sheet} row={viewing} onClose={() => setViewing(undefined)} />}
-      {reporting && <ReportModal sheet={sheet} row={{ id: reporting.id, summary: summarize(reporting) }} targets={targets} onClose={() => setReporting(undefined)} />}
     </>
   )
 }

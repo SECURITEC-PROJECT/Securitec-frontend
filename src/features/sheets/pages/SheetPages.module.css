@@ -64,15 +64,34 @@
   color: var(--color-muted);
 }
 
-.designLink {
+.sheetToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
+  font-size: 12px;
+}
+
+
+.sheetTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 18px;
   padding: 6px 16px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border-soft);
   font-size: 12px;
 }
 
-.designLink a {
+.sheetTools a,
+.toolLink {
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--color-info);
+  font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+  cursor: pointer;
 }

@@ -69,6 +69,32 @@ export interface SheetRow {
   fileCounts: Record<string, number>
   /** Signalements non traités à propos de cette ligne (elle est affichée en rouge tant qu'il en reste). */
   openReports: number
+  /** Onglet Google Sheets d'origine, quand la ligne a été importée. */
+  sourceSheetName: string | null
+  sourceSheetGid: string | null
+}
+
+/** Onglet d'un Google Sheets collé dans le formulaire d'importation. */
+export interface GoogleSheetTab {
+  gid: string
+  title: string
+  hidden: boolean
+}
+
+export type GoogleSheetImportStatus = 'success' | 'partial' | 'empty' | 'error'
+
+/** Résultat de l'importation d'un onglet. */
+export interface GoogleSheetImportResult {
+  title: string
+  gid?: string
+  status: GoogleSheetImportStatus
+  imported: number
+  ignored: number
+  rejected: number
+  total: number
+  message?: string
+  matchedColumns?: string[]
+  missingColumns?: string[]
 }
 
 /** Signalement fait à propos d'une ligne. */

@@ -55,6 +55,12 @@ export function RowDetailPanel({ sheet, row, onClose }: RowDetailPanelProps) {
           <dt>Par</dt>
           <dd>{row.values._author || '—'}</dd>
         </div>
+        {row.values._source && (
+          <div>
+            <dt>Importée de</dt>
+            <dd>{row.values._source}</dd>
+          </div>
+        )}
       </dl>
 
       <h3 className={styles.title}>Signalements sur cette ligne</h3>

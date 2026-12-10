@@ -1,5 +1,5 @@
 import { api, apiBlob, apiDownload, apiUpload } from '../../../lib/api'
-import type { RowReport, Sheet, SheetFile, SheetRights, SheetRow } from '../types'
+import type { GoogleSheetImportResult, GoogleSheetTab, RowReport, Sheet, SheetFile, SheetRights, SheetRow } from '../types'
 
 const path = (...parts: string[]) => `/sheets${parts.length ? `/${parts.join('/')}` : ''}`
 
@@ -41,6 +41,19 @@ export const deleteRowFile = (sheetId: string, rowId: string, fileId: string) =>
 
 /** Contenu d'un fichier joint, pour l'aperçu sans téléchargement. */
 export const fetchRowFileBlob = (sheetId: string, rowId: string, file: SheetFile) => apiBlob(`${filesPath(sheetId, rowId)}/${file.id}`)
+
+// ---------------------------------------------------------------- Import Google Sheets
+
+/** Liste les onglets du Google Sheets collé dans le formulaire d'importation. */
+export const fetchGoogleSheetTabs = (url: string) => api<{ spreadsheetId: string; tabs: GoogleSheetTab[] }>(`/sheets/google-sheets/tabs?url=${encodeURIComponent(url)}`)
+
+/** Importe uniquement les onglets sélectionnés dans la feuille de saisie existante. */
+export const importGoogleSheetTabs = async (sheetId: string, url: string, tabs: GoogleSheetTab[]) =>
+  (await api<{ results: GoogleSheetImportResult[] }>(path(sheetId, 'import', 'google-sheets'), { method: 'POST', body: { url, tabs: tabs.map((tab) => ({ title: tab.title })) } })).results
+
+/** Crée automatiquement les onglets nouveaux dans le poste choisi. */
+export const importAndCreateGoogleSheetTabs = async (postId: string, url: string, tabs: GoogleSheetTab[]) =>
+  (await api<{ results: GoogleSheetImportResult[] }>(`/sheets/google-sheets/import-create`, { method: 'POST', body: { postId, url, tabs: tabs.map((tab) => ({ title: tab.title })) } })).results
 
 /** Signalements faits à propos d'une ligne. */
 export const fetchRowReports = async (sheetId: string, rowId: string) => (await api<{ reports: RowReport[] }>(path(sheetId, 'rows', rowId, 'reports'))).reports

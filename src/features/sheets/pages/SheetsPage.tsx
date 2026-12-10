@@ -3,17 +3,23 @@ import { Link } from 'react-router-dom'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { useCurrentSite } from '../../../components/layout/SiteLayout/useCurrentSite'
 import { Icon } from '../../../components/ui'
-import { useCurrentUser } from '../../auth'
+import { useCurrentUser, usePermissions } from '../../auth'
+import { GoogleSheetsImportModal } from '../components/GoogleSheetsImportModal'
 import { fetchSiteSheets } from '../services/sheets'
+import { fetchPosts } from '../../../services/directories'
 import type { Sheet } from '../types'
+import type { ApiPost } from '../../../services/directories'
 import styles from './SheetPages.module.css'
 
 /** Toutes les feuilles de saisie du site, regroupées par poste de garde. */
 export function SheetsPage() {
   const site = useCurrentSite()
   const isAdmin = useCurrentUser().profile === 1
+  const { can } = usePermissions()
   const [sheets, setSheets] = useState<Sheet[]>()
   const [error, setError] = useState('')
+  const [importing, setImporting] = useState(false)
+  const [posts, setPosts] = useState<ApiPost[]>([])
 
   useEffect(() => {
     let cancelled = false
@@ -29,6 +35,18 @@ export function SheetsPage() {
     }
   }, [site.id])
 
+  useEffect(() => {
+    let cancelled = false
+    fetchPosts()
+      .then((loaded) => !cancelled && setPosts(loaded.filter((post) => post.siteId === site.id && post.actif)))
+      .catch(() => !cancelled && setPosts([]))
+    return () => { cancelled = true }
+  }, [site.id])
+
+  const destinations = (sheets ?? [])
+    .filter((sheet) => isAdmin || (can('sheets.create') && sheet.allowCreate))
+    .map((sheet) => ({ id: sheet.id, name: sheet.name, postId: sheet.postId }))
+
   const byPost = new Map<string, Sheet[]>()
   for (const sheet of sheets ?? []) byPost.set(sheet.postName, [...(byPost.get(sheet.postName) ?? []), sheet])
 
@@ -42,6 +60,20 @@ export function SheetsPage() {
           Aucune feuille à afficher. Les feuilles de saisie ne sont visibles que par les utilisateurs affectés au poste de garde : vérifiez qu'un poste vous est affecté et qu'il a des feuilles (paramètres du poste, carte « Feuilles de saisie »).
         </p>
       )}
+      <GoogleSheetsImportModal
+        open={importing}
+        sheets={destinations}
+        posts={posts.map((post) => ({ id: post.id, name: post.nom }))}
+        onClose={() => setImporting(false)}
+        onImported={() => {
+          fetchSiteSheets(site.id).then(setSheets).catch(() => undefined)
+        }}
+      />
+      <div className={styles.sheetToolbar} data-print="hide">
+        <button type="button" className={styles.toolLink} onClick={() => setImporting(true)}>
+          ⤓ Importer un Google Sheets
+        </button>
+      </div>
       {[...byPost.entries()].map(([postName, list]) => (
         <section key={postName} className={styles.group}>
           <h2 className={styles.groupTitle}>{postName}</h2>
