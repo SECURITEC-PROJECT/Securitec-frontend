@@ -133,6 +133,7 @@ export function DirectoryPage({ config }: { config: DirectoryConfig }) {
         </div>
       </div>
       <p className={styles.subtitle}>{config.subtitle}</p>
+      {config.refreshIntervalMs && <p className={styles.subtitle}>Actualisation automatique toutes les {Math.round(config.refreshIntervalMs / 1000)} secondes, suspendue pendant la saisie.</p>}
       {error && (
         <p className={styles.error} role="alert">
           {error}

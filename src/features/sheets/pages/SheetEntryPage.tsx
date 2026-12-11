@@ -46,6 +46,7 @@ function buildConfig(
     subtitle: `Poste de garde : ${sheet.postName}. Droits sur cette feuille : ${isAdmin ? 'accès complet (administrateur)' : describeRights(sheet).toLowerCase()}.`,
     newLabel: 'Nouvelle ligne',
     spreadsheet: true,
+    refreshIntervalMs: 30_000,
     reportRow: onReport,
     reportLabel,
     detailRow: onView,
