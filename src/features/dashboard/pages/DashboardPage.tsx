@@ -4,6 +4,7 @@ import { useCurrentSite } from '../../../components/layout/SiteLayout/useCurrent
 import { usePrintTitle } from '../../../components/layout/PrintHeader'
 import { Badge, Button, Icon } from '../../../components/ui'
 import { usePermissions } from '../../auth'
+import { DashboardAlertsPanel } from '../../alerts'
 import { ActivityFeed } from '../components/ActivityFeed'
 import { AnomalyDetailModal } from '../components/AnomalyDetailModal'
 import { AnomalyQueue } from '../components/AnomalyQueue'
@@ -16,8 +17,9 @@ import type { DashboardOverview, DashboardTab } from '../types'
 import { inputDate } from '../utils/format'
 import styles from './Dashboard.module.css'
 
-const TABS: { value: DashboardTab; label: string; icon: 'stats' | 'history' | 'report' }[] = [
+const TABS: { value: DashboardTab; label: string; icon: 'stats' | 'history' | 'report' | 'bell' }[] = [
   { value: 'overview', label: 'Synthèse', icon: 'stats' },
+  { value: 'alerts', label: 'Alertes', icon: 'bell' },
   { value: 'rejections', label: 'Rejets d’import', icon: 'history' },
   { value: 'reports', label: 'Rapports', icon: 'report' },
 ]
@@ -38,7 +40,9 @@ export function DashboardPage() {
   const overview = data && data.site.id === site.id ? data : null
   const detailId = detail?.siteId === site.id ? detail.anomalyId : null
 
-  usePrintTitle(tab === 'reports' ? 'Rapports de supervision' : tab === 'rejections' ? 'Rejets d’import' : 'Tableau de bord')
+  usePrintTitle(
+    tab === 'reports' ? 'Rapports de supervision' : tab === 'alerts' ? 'Alertes et surveillance' : tab === 'rejections' ? 'Rejets d’import' : 'Tableau de bord',
+  )
 
   const load = useCallback(
     async (quiet = false) => {
@@ -186,6 +190,8 @@ export function DashboardPage() {
           </div>
         </div>
       )}
+
+      {tab === 'alerts' && <DashboardAlertsPanel siteId={site.id} canUpdate={canUpdate} />}
 
       {tab === 'rejections' && <RejectionsPanel siteId={site.id} onOpenReports={() => setTab('reports')} />}
 
