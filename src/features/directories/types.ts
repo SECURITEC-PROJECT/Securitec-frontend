@@ -51,6 +51,8 @@ export interface DirectoryConfig {
   createElsewhere?: boolean
   /** Mode tableur : cellules toujours éditables et ligne de saisie toujours prête, comme dans Excel. */
   spreadsheet?: boolean
+  /** Rechargement périodique des lignes, uniquement lorsque la page est visible et qu'aucun champ n'est en cours d'édition. */
+  refreshIntervalMs?: number
   /** Restrictions propres à la page, en plus des permissions du rôle (ex. droits d'une feuille de saisie). `false` interdit l'action. */
   /** Bouton « Signaler au supérieur » sur chaque ligne : reçoit la ligne concernée. Doit être une fonction stable (ex. un setter d'état). */
   reportRow?: (row: DirectoryRow) => void

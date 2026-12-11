@@ -21,6 +21,27 @@ export function useDirectory(config: DirectoryConfig, siteId: string) {
     }
   }, [config, siteId, base, version])
 
+  useEffect(() => {
+    const intervalMs = config.refreshIntervalMs
+    if (!intervalMs || intervalMs < 1) return
+
+    const refreshIfIdle = () => {
+      if (document.visibilityState !== 'visible') return
+      const active = document.activeElement
+      if (active instanceof HTMLElement && active.matches('input, select, textarea, [contenteditable="true"]')) return
+      setVersion((value) => value + 1)
+    }
+
+    const timer = window.setInterval(refreshIfIdle, intervalMs)
+    document.addEventListener('visibilitychange', refreshIfIdle)
+    window.addEventListener('focus', refreshIfIdle)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refreshIfIdle)
+      window.removeEventListener('focus', refreshIfIdle)
+    }
+  }, [config.refreshIntervalMs])
+
   const reload = () => setVersion((value) => value + 1)
 
   /** Lance une écriture : l'erreur est affichée dans la page. */
