@@ -36,6 +36,7 @@ const STATUS_FILTERS: { value: '' | AnomalyStatus; label: string }[] = [
 export function AnomalyQueue({ anomalies, canUpdate, postFilterName, onOpen, onChanged }: AnomalyQueueProps) {
   const [status, setStatus] = useState<'' | AnomalyStatus>('')
   const [severity, setSeverity] = useState<'' | AnomalySeverity>('')
+  const [showAll, setShowAll] = useState(false)
   const [busyId, setBusyId] = useState('')
   const [error, setError] = useState('')
 
@@ -88,6 +89,11 @@ export function AnomalyQueue({ anomalies, canUpdate, postFilterName, onOpen, onC
           <option value="MINEUR">Mineur</option>
           <option value="INFO">Info</option>
         </select>
+        {filtered.length > 3 && (
+          <button type="button" className={styles.moreLink} onClick={() => setShowAll((value) => !value)}>
+            {showAll ? 'Réduire' : `Voir toutes (${filtered.length})`}
+          </button>
+        )}
       </div>
 
       {error && <p className={styles.inlineError}>{error}</p>}
@@ -101,7 +107,7 @@ export function AnomalyQueue({ anomalies, canUpdate, postFilterName, onOpen, onC
         </p>
       ) : (
         <div className={styles.anomalyList}>
-          {filtered.map((anomaly) => (
+          {(showAll ? filtered : filtered.slice(0, 3)).map((anomaly) => (
             <article key={anomaly.id} className={`${styles.anomalyItem} ${anomaly.severity === 'CRITIQUE' ? styles.anomalyCritical : ''}`}>
               <div className={styles.anomalyHead}>
                 <div className={styles.anomalyBadges}>

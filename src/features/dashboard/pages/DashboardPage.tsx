@@ -96,7 +96,7 @@ export function DashboardPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${tab === 'overview' ? styles.pageOverview : ''}`}>
       <PageHeader
         title="Tableau de bord"
         subtitle={`Supervision de ${site.name} : couverture des postes, anomalies, activité et rapports.`}
@@ -136,22 +136,22 @@ export function DashboardPage() {
         <div className={styles.overview}>
           <KpiCards kpis={overview.kpis} planningNote={overview.planningNote} />
 
-          <section className={styles.section}>
-            <div className={styles.sectionHead}>
-              <div>
-                <h2>État des postes</h2>
-                <p>Un poste est vert s’il est couvert et sans anomalie ouverte, orange en vigilance, rouge en cas d’anomalie critique.</p>
-              </div>
-              {selectedPost && (
-                <button type="button" className={styles.clearFilter} onClick={() => setSelectedPostId(null)}>
-                  Poste : {selectedPost.name} ×
-                </button>
-              )}
-            </div>
-            <PostStatusGrid posts={overview.posts} selectedPostId={activePostId} onSelect={setSelectedPostId} />
-          </section>
-
           <div className={styles.dashboardGrid}>
+            <section className={styles.section}>
+              <div className={styles.sectionHead}>
+                <div>
+                  <h2>État des postes</h2>
+                  <p>Un poste est vert s’il est couvert et sans anomalie ouverte, orange en vigilance, rouge en cas d’anomalie critique.</p>
+                </div>
+                {selectedPost && (
+                  <button type="button" className={styles.clearFilter} onClick={() => setSelectedPostId(null)}>
+                    Poste : {selectedPost.name} ×
+                  </button>
+                )}
+              </div>
+              <PostStatusGrid posts={overview.posts} selectedPostId={activePostId} onSelect={setSelectedPostId} />
+            </section>
+
             <section className={styles.panel}>
               <div className={styles.panelHead}>
                 <div>
@@ -165,7 +165,7 @@ export function DashboardPage() {
               <AnomalyQueue anomalies={anomalies} canUpdate={canUpdate} postFilterName={selectedPost?.name ?? null} onOpen={(anomalyId) => setDetail({ siteId: site.id, anomalyId })} onChanged={() => load(true)} />
             </section>
 
-            <section className={styles.panel}>
+            <section className={`${styles.panel} ${styles.activityPanel}`}>
               <div className={styles.panelHead}>
                 <div>
                   <h2>Derniers événements</h2>
