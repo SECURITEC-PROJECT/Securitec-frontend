@@ -12,6 +12,7 @@ interface PrintHeaderProps {
 
 const SITE_PAGES: Record<string, string> = {
   utilisateurs: 'Utilisateurs',
+  'tableau-de-bord': 'Tableau de bord',
   postes: 'Postes de garde',
   feuilles: 'Feuilles de saisie',
   'comptes-rendus': 'Comptes rendus',

@@ -4,8 +4,9 @@ import { useCurrentSite } from './useCurrentSite'
 
 /** Pages d'un site, de la plus utile à la moins utile : la première que l'utilisateur a le droit d'ouvrir devient sa page d'accueil. */
 const LANDING_PAGES = [
-  { path: 'feuilles', permission: 'sheets.view' },
-  { path: 'postes', permission: 'administration.view' },
+  { path: 'tableau-de-bord', permissions: ['sheets.view', 'administration.view'] },
+  { path: 'feuilles', permissions: ['sheets.view'] },
+  { path: 'postes', permissions: ['administration.view'] },
 ]
 
 /**
@@ -14,7 +15,7 @@ const LANDING_PAGES = [
  */
 export function DefaultSitePage() {
   const site = useCurrentSite()
-  const { can } = usePermissions()
-  const landing = LANDING_PAGES.find((page) => can(page.permission))
+  const { canAny } = usePermissions()
+  const landing = LANDING_PAGES.find((page) => canAny(page.permissions))
   return <Navigate to={`/sites/${site.id}/${landing?.path ?? 'parametres'}`} replace />
 }

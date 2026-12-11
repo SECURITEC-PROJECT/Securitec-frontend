@@ -11,18 +11,19 @@ interface NavItem {
   icon: IconName
   color: string
   path: string
-  permission: string
+  permissions: string[]
 }
 
 const NAV: NavItem[] = [
-  { label: 'Feuilles de saisie', icon: 'clipboard', color: '#2e9e6a', path: 'feuilles', permission: 'sheets.view' },
-  { label: 'Comptes rendus', icon: 'report', color: '#2f7fd8', path: 'comptes-rendus', permission: 'minutes.view' },
-  { label: 'Postes de garde', icon: 'post', color: '#f5a623', path: 'postes', permission: 'administration.view' },
+  { label: 'Tableau de bord', icon: 'stats', color: '#7939b8', path: 'tableau-de-bord', permissions: ['sheets.view', 'administration.view'] },
+  { label: 'Feuilles de saisie', icon: 'clipboard', color: '#2e9e6a', path: 'feuilles', permissions: ['sheets.view'] },
+  { label: 'Comptes rendus', icon: 'report', color: '#2f7fd8', path: 'comptes-rendus', permissions: ['minutes.view'] },
+  { label: 'Postes de garde', icon: 'post', color: '#f5a623', path: 'postes', permissions: ['administration.view'] },
 ]
 
 /** Barre du haut d'un site : retour à la liste des sites, pages du site (selon les droits) et paramètres. */
 export function TopBar({ siteId, siteName }: { siteId: string; siteName: string }) {
-  const { can } = usePermissions()
+  const { canAny } = usePermissions()
 
   return (
     <header className={styles.bar} data-print="hide">
@@ -30,7 +31,7 @@ export function TopBar({ siteId, siteName }: { siteId: string; siteName: string 
         <NavLink to="/sites" title="Mes sites" className={styles.item}>
           <Icon name="home" color="#7939b8" size={22} />
         </NavLink>
-        {NAV.filter((item) => can(item.permission)).map((item) => (
+        {NAV.filter((item) => canAny(item.permissions)).map((item) => (
           <NavLink
             key={item.path}
             to={`/sites/${siteId}/${item.path}`}
