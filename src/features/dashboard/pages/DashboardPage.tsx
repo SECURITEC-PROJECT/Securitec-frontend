@@ -4,6 +4,7 @@ import { useCurrentSite } from '../../../components/layout/SiteLayout/useCurrent
 import { usePrintTitle } from '../../../components/layout/PrintHeader'
 import { Badge, Button, Icon } from '../../../components/ui'
 import { usePermissions } from '../../auth'
+import { DashboardAlertsPanel } from '../../alerts'
 import { ActivityFeed } from '../components/ActivityFeed'
 import { AnomalyDetailModal } from '../components/AnomalyDetailModal'
 import { AnomalyQueue } from '../components/AnomalyQueue'
@@ -16,8 +17,9 @@ import type { DashboardOverview, DashboardTab } from '../types'
 import { inputDate } from '../utils/format'
 import styles from './Dashboard.module.css'
 
-const TABS: { value: DashboardTab; label: string; icon: 'stats' | 'history' | 'report' }[] = [
+const TABS: { value: DashboardTab; label: string; icon: 'stats' | 'history' | 'report' | 'bell' }[] = [
   { value: 'overview', label: 'Synthèse', icon: 'stats' },
+  { value: 'alerts', label: 'Alertes', icon: 'bell' },
   { value: 'rejections', label: 'Rejets d’import', icon: 'history' },
   { value: 'reports', label: 'Rapports', icon: 'report' },
 ]
@@ -38,7 +40,9 @@ export function DashboardPage() {
   const overview = data && data.site.id === site.id ? data : null
   const detailId = detail?.siteId === site.id ? detail.anomalyId : null
 
-  usePrintTitle(tab === 'reports' ? 'Rapports de supervision' : tab === 'rejections' ? 'Rejets d’import' : 'Tableau de bord')
+  usePrintTitle(
+    tab === 'reports' ? 'Rapports de supervision' : tab === 'alerts' ? 'Alertes et surveillance' : tab === 'rejections' ? 'Rejets d’import' : 'Tableau de bord',
+  )
 
   const load = useCallback(
     async (quiet = false) => {
@@ -96,7 +100,7 @@ export function DashboardPage() {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${tab === 'overview' ? styles.pageOverview : ''}`}>
       <PageHeader
         title="Tableau de bord"
         subtitle={`Supervision de ${site.name} : couverture des postes, anomalies, activité et rapports.`}
@@ -136,22 +140,22 @@ export function DashboardPage() {
         <div className={styles.overview}>
           <KpiCards kpis={overview.kpis} planningNote={overview.planningNote} />
 
-          <section className={styles.section}>
-            <div className={styles.sectionHead}>
-              <div>
-                <h2>État des postes</h2>
-                <p>Un poste est vert s’il est couvert et sans anomalie ouverte, orange en vigilance, rouge en cas d’anomalie critique.</p>
-              </div>
-              {selectedPost && (
-                <button type="button" className={styles.clearFilter} onClick={() => setSelectedPostId(null)}>
-                  Poste : {selectedPost.name} ×
-                </button>
-              )}
-            </div>
-            <PostStatusGrid posts={overview.posts} selectedPostId={activePostId} onSelect={setSelectedPostId} />
-          </section>
-
           <div className={styles.dashboardGrid}>
+            <section className={styles.section}>
+              <div className={styles.sectionHead}>
+                <div>
+                  <h2>État des postes</h2>
+                  <p>Un poste est vert s’il est couvert et sans anomalie ouverte, orange en vigilance, rouge en cas d’anomalie critique.</p>
+                </div>
+                {selectedPost && (
+                  <button type="button" className={styles.clearFilter} onClick={() => setSelectedPostId(null)}>
+                    Poste : {selectedPost.name} ×
+                  </button>
+                )}
+              </div>
+              <PostStatusGrid posts={overview.posts} selectedPostId={activePostId} onSelect={setSelectedPostId} />
+            </section>
+
             <section className={styles.panel}>
               <div className={styles.panelHead}>
                 <div>
@@ -165,7 +169,7 @@ export function DashboardPage() {
               <AnomalyQueue anomalies={anomalies} canUpdate={canUpdate} postFilterName={selectedPost?.name ?? null} onOpen={(anomalyId) => setDetail({ siteId: site.id, anomalyId })} onChanged={() => load(true)} />
             </section>
 
-            <section className={styles.panel}>
+            <section className={`${styles.panel} ${styles.activityPanel}`}>
               <div className={styles.panelHead}>
                 <div>
                   <h2>Derniers événements</h2>
@@ -186,6 +190,8 @@ export function DashboardPage() {
           </div>
         </div>
       )}
+
+      {tab === 'alerts' && <DashboardAlertsPanel siteId={site.id} canUpdate={canUpdate} />}
 
       {tab === 'rejections' && <RejectionsPanel siteId={site.id} onOpenReports={() => setTab('reports')} />}
 

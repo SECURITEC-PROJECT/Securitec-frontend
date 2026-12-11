@@ -16,6 +16,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { label: 'Tableau de bord', icon: 'stats', color: '#7939b8', path: 'tableau-de-bord', permissions: ['sheets.view', 'administration.view'] },
+  { label: 'Alertes', icon: 'bell', color: '#d32f2f', path: 'alertes', permissions: ['alerts.view'] },
   { label: 'Feuilles de saisie', icon: 'clipboard', color: '#2e9e6a', path: 'feuilles', permissions: ['sheets.view'] },
   { label: 'Comptes rendus', icon: 'report', color: '#2f7fd8', path: 'comptes-rendus', permissions: ['minutes.view'] },
   { label: 'Postes de garde', icon: 'post', color: '#f5a623', path: 'postes', permissions: ['administration.view'] },

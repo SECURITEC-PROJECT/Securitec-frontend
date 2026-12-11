@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Icon } from '../../../components/ui'
 import type { IconName } from '../../../components/ui'
 import type { DashboardEvent, DashboardEventType } from '../types'
@@ -23,6 +24,9 @@ const ICONS: Record<DashboardEventType, IconName> = {
 }
 
 export function ActivityFeed({ events, generatedAt, refreshSeconds, selectedPostName, onClearPost }: ActivityFeedProps) {
+  const [showAll, setShowAll] = useState(false)
+  const visibleEvents = showAll ? events : events.slice(0, 4)
+
   return (
     <div className={styles.panelBody}>
       <div className={styles.feedToolbar}>
@@ -44,7 +48,7 @@ export function ActivityFeed({ events, generatedAt, refreshSeconds, selectedPost
         </p>
       ) : (
         <ol className={styles.feed}>
-          {events.map((event) => (
+          {visibleEvents.map((event) => (
             <li key={event.id} className={`${styles.feedItem} ${styles[`event_${event.type}`] ?? ''}`}>
               <span className={styles.feedIcon}>
                 <Icon name={ICONS[event.type] ?? 'list'} size={16} />
@@ -68,6 +72,11 @@ export function ActivityFeed({ events, generatedAt, refreshSeconds, selectedPost
             </li>
           ))}
         </ol>
+      )}
+      {events.length > 4 && (
+        <button type="button" className={styles.moreLink} onClick={() => setShowAll((value) => !value)}>
+          {showAll ? 'Réduire' : `Voir tous les événements (${events.length})`}
+        </button>
       )}
     </div>
   )

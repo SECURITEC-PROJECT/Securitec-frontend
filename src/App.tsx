@@ -3,6 +3,7 @@ import { SiteLayout } from './components/layout/SiteLayout'
 import { DefaultSitePage } from './components/layout/SiteLayout/DefaultSitePage'
 import { AdminHome, AdminLayout, UsersPage as AdminUsersPage, UserSettingsPage } from './features/access'
 import { AuthProvider, LoginPage, RequireAnyPermission, RequireAuth, RequirePermission } from './features/auth'
+import { AlertsPage } from './features/alerts'
 import { DashboardPage } from './features/dashboard'
 import { DirectoryPage, postsConfig } from './features/directories'
 import { PostSettingsPage } from './features/posts'
@@ -30,6 +31,7 @@ function App() {
             <Route path="/sites/:siteId" element={<SiteLayout />}>
               <Route index element={<DefaultSitePage />} />
               <Route path="tableau-de-bord" element={<RequireAnyPermission permissions={['sheets.view', 'administration.view']}><DashboardPage /></RequireAnyPermission>} />
+              <Route path="alertes" element={<RequirePermission permission="alerts.view"><AlertsPage /></RequirePermission>} />
               <Route path="postes" element={<RequirePermission permission="administration.view"><DirectoryPage key="posts" config={postsConfig} /></RequirePermission>} />
               <Route path="postes/:postId" element={<RequirePermission permission="administration.view"><PostSettingsPage /></RequirePermission>} />
               <Route path="postes/:postId/feuilles/:sheetId" element={<RequirePermission permission="administration.view"><SheetBuilderPage /></RequirePermission>} />

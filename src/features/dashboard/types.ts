@@ -1,4 +1,4 @@
-export type DashboardTab = 'overview' | 'rejections' | 'reports'
+export type DashboardTab = 'overview' | 'alerts' | 'rejections' | 'reports'
 export type ReportPeriod = 'daily' | 'weekly' | 'monthly'
 export type AnomalySeverity = 'INFO' | 'MINEUR' | 'MAJEUR' | 'CRITIQUE'
 export type AnomalyStatus = 'NOUVELLE' | 'PRISE_EN_CHARGE' | 'RESOLUE'
