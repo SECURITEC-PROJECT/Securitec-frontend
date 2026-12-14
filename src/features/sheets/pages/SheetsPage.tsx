@@ -20,6 +20,17 @@ export function SheetsPage() {
   const [error, setError] = useState('')
   const [importing, setImporting] = useState(false)
   const [posts, setPosts] = useState<ApiPost[]>([])
+  const [copiedSheetId, setCopiedSheetId] = useState('')
+
+  const copySheetId = async (id: string) => {
+    try {
+      await navigator.clipboard.writeText(id)
+      setCopiedSheetId(id)
+      window.setTimeout(() => setCopiedSheetId((current) => current === id ? '' : current), 2000)
+    } catch {
+      setError('Impossible de copier l’UUID. Vérifiez les autorisations du navigateur.')
+    }
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -79,11 +90,18 @@ export function SheetsPage() {
           <h2 className={styles.groupTitle}>{postName}</h2>
           <div className={styles.grid}>
             {list.map((sheet) => (
-              <Link key={sheet.id} to={`/sites/${site.id}/feuilles/${sheet.id}`} className={styles.sheetCard}>
-                <Icon name="clipboard" size={22} color="#2e9e6a" />
-                <span className={styles.sheetName}>{sheet.name}</span>
-                <small>{sheet.columns.length} colonne{sheet.columns.length > 1 ? 's' : ''}</small>
-              </Link>
+              <article key={sheet.id} className={styles.sheetCard}>
+                <Link to={`/sites/${site.id}/feuilles/${sheet.id}`} className={styles.sheetCardLink}>
+                  <Icon name="clipboard" size={22} color="#2e9e6a" />
+                  <span className={styles.sheetName}>{sheet.name}</span>
+                  <small>{sheet.columns.length} colonne{sheet.columns.length > 1 ? 's' : ''}</small>
+                </Link>
+                {isAdmin && (
+                  <button type="button" className={styles.copySheetId} onClick={() => void copySheetId(sheet.id)}>
+                    {copiedSheetId === sheet.id ? 'UUID copié' : 'Copier l’UUID SECURITEC'}
+                  </button>
+                )}
+              </article>
             ))}
           </div>
         </section>
