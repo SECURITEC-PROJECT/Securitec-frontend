@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { PageHeader } from '../../../components/layout/PageHeader'
 import { useCurrentSite } from '../../../components/layout/SiteLayout/useCurrentSite'
 import { usePrintTitle } from '../../../components/layout/PrintHeader'
-import { Badge, Button, Icon } from '../../../components/ui'
+import { Badge, Button } from '../../../components/ui'
+import { ActionList, FilterList, WorkspaceLayout, WorkspaceSidebar } from '../../../components/workspace'
 import { usePermissions } from '../../auth'
 import { DashboardAlertsPanel } from '../../alerts'
 import { ActivityFeed } from '../components/ActivityFeed'
@@ -17,11 +17,11 @@ import type { DashboardOverview, DashboardTab } from '../types'
 import { inputDate } from '../utils/format'
 import styles from './Dashboard.module.css'
 
-const TABS: { value: DashboardTab; label: string; icon: 'stats' | 'history' | 'report' | 'bell' }[] = [
-  { value: 'overview', label: 'Synthèse', icon: 'stats' },
-  { value: 'alerts', label: 'Alertes', icon: 'bell' },
-  { value: 'rejections', label: 'Rejets d’import', icon: 'history' },
-  { value: 'reports', label: 'Rapports', icon: 'report' },
+const TABS: { value: DashboardTab; label: string }[] = [
+  { value: 'overview', label: 'Synthèse' },
+  { value: 'alerts', label: 'Alertes' },
+  { value: 'rejections', label: 'Rejets d’import' },
+  { value: 'reports', label: 'Rapports' },
 ]
 
 export function DashboardPage() {
@@ -99,114 +99,117 @@ export function DashboardPage() {
     )
   }
 
+  const activeSection = TABS.find((entry) => entry.value === tab)?.label ?? 'Synthèse'
+
   return (
-    <div className={`${styles.page} ${tab === 'overview' ? styles.pageOverview : ''}`}>
-      <PageHeader
-        title="Tableau de bord"
-        subtitle={`Supervision de ${site.name} : couverture des postes, anomalies, activité et rapports.`}
-        actions={
-          <>
-            <Button variant="outline" className={styles.inlineButton} onClick={() => load(true)} disabled={refreshing}>
-              <Icon name="history" size={16} /> {refreshing ? 'Actualisation...' : 'Actualiser'}
-            </Button>
-            <Button variant="outline" className={styles.inlineButton} onClick={() => window.print()}>
-              <Icon name="print" size={16} /> Imprimer
-            </Button>
-          </>
-        }
-      />
-
-      <div className={styles.tabs} role="tablist" aria-label="Vues du tableau de bord" data-print="hide">
-        {TABS.map((entry) => (
-          <button
-            key={entry.value}
-            type="button"
-            role="tab"
-            aria-selected={tab === entry.value}
-            className={`${styles.tab} ${tab === entry.value ? styles.tabActive : ''}`}
-            onClick={() => setTab(entry.value)}
-          >
-            <Icon name={entry.icon} size={16} />
-            {entry.label}
-            {entry.value === 'overview' && openAnomalies > 0 && <span className={styles.tabCount}>{openAnomalies}</span>}
-            {entry.value === 'rejections' && (overview?.rejectionTotal ?? 0) > 0 && <span className={styles.tabCount}>{overview?.rejectionTotal}</span>}
-          </button>
-        ))}
-      </div>
-
-      {error && <p className={styles.inlineError}>{error}</p>}
-
-      {tab === 'overview' && overview && (
-        <div className={styles.overview}>
-          <KpiCards kpis={overview.kpis} planningNote={overview.planningNote} />
-
-          <div className={styles.dashboardGrid}>
-            <section className={styles.section}>
-              <div className={styles.sectionHead}>
-                <div>
-                  <h2>État des postes</h2>
-                  <p>Un poste est vert s’il est couvert et sans anomalie ouverte, orange en vigilance, rouge en cas d’anomalie critique.</p>
-                </div>
-                {selectedPost && (
-                  <button type="button" className={styles.clearFilter} onClick={() => setSelectedPostId(null)}>
-                    Poste : {selectedPost.name} ×
-                  </button>
-                )}
-              </div>
-              <PostStatusGrid posts={overview.posts} selectedPostId={activePostId} onSelect={setSelectedPostId} />
-            </section>
-
-            <section className={styles.panel}>
-              <div className={styles.panelHead}>
-                <div>
-                  <h2>File des anomalies</h2>
-                  <p>Gravité, statut, responsable, commentaires et actions de suivi.</p>
-                </div>
-                <Badge tone={openAnomalies > 0 ? 'warning' : 'success'} size="sm">
-                  {openAnomalies} ouverte{openAnomalies > 1 ? 's' : ''}
-                </Badge>
-              </div>
-              <AnomalyQueue anomalies={anomalies} canUpdate={canUpdate} postFilterName={selectedPost?.name ?? null} onOpen={(anomalyId) => setDetail({ siteId: site.id, anomalyId })} onChanged={() => load(true)} />
-            </section>
-
-            <section className={`${styles.panel} ${styles.activityPanel}`}>
-              <div className={styles.panelHead}>
-                <div>
-                  <h2>Derniers événements</h2>
-                  <p>50 événements les plus récents, toutes feuilles du site.</p>
-                </div>
-                <Badge tone="info" size="sm">
-                  {events.length} affiché{events.length > 1 ? 's' : ''}
-                </Badge>
-              </div>
-              <ActivityFeed
-                events={events}
-                generatedAt={overview.generatedAt}
-                refreshSeconds={overview.refreshSeconds}
-                selectedPostName={selectedPost?.name ?? null}
-                onClearPost={() => setSelectedPostId(null)}
-              />
-            </section>
+    <WorkspaceLayout
+      sidebar={
+        <WorkspaceSidebar title="Tableau de bord" subtitle={site.name}>
+          <nav aria-label="Sections du tableau de bord" data-print="hide">
+            <FilterList
+              items={[
+                { key: 'overview', label: 'Synthèse', count: overview?.posts.length ?? 0 },
+                { key: 'alerts', label: 'Alertes' },
+                { key: 'rejections', label: 'Rejets d’import', count: overview?.rejectionTotal ?? 0 },
+                { key: 'reports', label: 'Rapports' },
+              ]}
+              value={tab}
+              onChange={setTab}
+            />
+          </nav>
+          <div data-print="hide">
+            <ActionList
+              actions={[
+                { icon: 'history', color: 'var(--color-info)', label: refreshing ? 'Actualisation...' : 'Actualiser', onClick: () => void load(true) },
+                { icon: 'print', color: 'var(--color-muted)', label: 'Imprimer', onClick: () => window.print() },
+              ]}
+            />
           </div>
-        </div>
-      )}
+        </WorkspaceSidebar>
+      }
+    >
+      <div className={`${styles.page} ${tab === 'overview' ? styles.pageOverview : ''}`}>
+        <header className={styles.titleBar}>
+          <div>
+            <h1 className={styles.title}>{activeSection}</h1>
+            <p className={styles.subtitle}>Supervision de {site.name} : couverture des postes, rondes, anomalies, alertes et rapports.</p>
+          </div>
+        </header>
 
-      {tab === 'alerts' && <DashboardAlertsPanel siteId={site.id} canUpdate={canUpdate} />}
+        {error && <p className={styles.inlineError}>{error}</p>}
 
-      {tab === 'rejections' && <RejectionsPanel siteId={site.id} onOpenReports={() => setTab('reports')} />}
+        {tab === 'overview' && overview && (
+          <div className={styles.overview}>
+            <KpiCards kpis={overview.kpis} planningNote={overview.planningNote} />
 
-      {tab === 'reports' && overview && (
-        <ReportsPanel siteId={site.id} posts={overview.posts} agents={overview.agents} defaultDate={reportDate} />
-      )}
+            <div className={styles.dashboardGrid}>
+              <section className={styles.section}>
+                <div className={styles.sectionHead}>
+                  <div>
+                    <h2>État des postes</h2>
+                    <p>Un poste est vert s’il est couvert et sans anomalie ouverte, orange en vigilance, rouge en cas d’anomalie critique.</p>
+                  </div>
+                  {selectedPost && (
+                    <button type="button" className={styles.clearFilter} onClick={() => setSelectedPostId(null)}>
+                      Poste : {selectedPost.name} ×
+                    </button>
+                  )}
+                </div>
+                <PostStatusGrid posts={overview.posts} selectedPostId={activePostId} onSelect={setSelectedPostId} />
+              </section>
 
-      <AnomalyDetailModal
-        anomalyId={detailId}
-        open={detailId !== null}
-        canUpdate={canUpdate}
-        users={overview?.users ?? []}
-        onClose={() => setDetail(null)}
-        onChanged={() => load(true)}
-      />
-    </div>
+              <section className={styles.panel}>
+                <div className={styles.panelHead}>
+                  <div>
+                    <h2>File des anomalies</h2>
+                    <p>Gravité, statut, responsable, commentaires et actions de suivi.</p>
+                  </div>
+                  <Badge tone={openAnomalies > 0 ? 'warning' : 'success'} size="sm">
+                    {openAnomalies} ouverte{openAnomalies > 1 ? 's' : ''}
+                  </Badge>
+                </div>
+                <AnomalyQueue anomalies={anomalies} canUpdate={canUpdate} postFilterName={selectedPost?.name ?? null} onOpen={(anomalyId) => setDetail({ siteId: site.id, anomalyId })} onChanged={() => load(true)} />
+              </section>
+
+              <section className={`${styles.panel} ${styles.activityPanel}`}>
+                <div className={styles.panelHead}>
+                  <div>
+                    <h2>Événements récents et suivi des activités</h2>
+                    <p>50 événements les plus récents, toutes feuilles du site.</p>
+                  </div>
+                  <Badge tone="info" size="sm">
+                    {events.length} affiché{events.length > 1 ? 's' : ''}
+                  </Badge>
+                </div>
+                <ActivityFeed
+                  events={events}
+                  generatedAt={overview.generatedAt}
+                  refreshSeconds={overview.refreshSeconds}
+                  selectedPostName={selectedPost?.name ?? null}
+                  onClearPost={() => setSelectedPostId(null)}
+                />
+              </section>
+            </div>
+          </div>
+        )}
+
+        {tab === 'alerts' && <DashboardAlertsPanel siteId={site.id} canUpdate={canUpdate} />}
+
+        {tab === 'rejections' && <RejectionsPanel siteId={site.id} onOpenReports={() => setTab('reports')} />}
+
+        {tab === 'reports' && overview && (
+          <ReportsPanel siteId={site.id} posts={overview.posts} agents={overview.agents} defaultDate={reportDate} />
+        )}
+
+        <AnomalyDetailModal
+          anomalyId={detailId}
+          open={detailId !== null}
+          canUpdate={canUpdate}
+          users={overview?.users ?? []}
+          onClose={() => setDetail(null)}
+          onChanged={() => load(true)}
+        />
+      </div>
+    </WorkspaceLayout>
   )
 }
