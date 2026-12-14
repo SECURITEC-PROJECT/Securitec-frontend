@@ -7,6 +7,7 @@ import styles from '../pages/Dashboard.module.css'
 
 interface AnomalyQueueProps {
   anomalies: DashboardAnomaly[]
+  postGuardFilterId: string
   canUpdate: boolean
   postFilterName?: string | null
   onOpen: (id: string) => void
@@ -33,7 +34,10 @@ const STATUS_FILTERS: { value: '' | AnomalyStatus; label: string }[] = [
   { value: 'RESOLUE', label: 'Résolues' },
 ]
 
-export function AnomalyQueue({ anomalies, canUpdate, postFilterName, onOpen, onChanged }: AnomalyQueueProps) {
+const STATUS_PRIORITY: Record<AnomalyStatus, number> = { NOUVELLE: 0, PRISE_EN_CHARGE: 1, RESOLUE: 2 }
+const SEVERITY_PRIORITY: Record<AnomalySeverity, number> = { CRITIQUE: 0, MAJEUR: 1, MINEUR: 2, INFO: 3 }
+
+export function AnomalyQueue({ anomalies, postGuardFilterId, canUpdate, postFilterName, onOpen, onChanged }: AnomalyQueueProps) {
   const [status, setStatus] = useState<'' | AnomalyStatus>('')
   const [severity, setSeverity] = useState<'' | AnomalySeverity>('')
   const [showAll, setShowAll] = useState(false)
@@ -44,8 +48,16 @@ export function AnomalyQueue({ anomalies, canUpdate, postFilterName, onOpen, onC
     () =>
       anomalies
         .filter((anomaly) => !status || anomaly.status === status)
-        .filter((anomaly) => !severity || anomaly.severity === severity),
-    [anomalies, status, severity],
+        .filter((anomaly) => !severity || anomaly.severity === severity)
+        .filter((anomaly) => !postGuardFilterId || anomaly.postId === postGuardFilterId)
+        .sort(
+          (left, right) =>
+            STATUS_PRIORITY[left.status] - STATUS_PRIORITY[right.status] ||
+            SEVERITY_PRIORITY[left.severity] - SEVERITY_PRIORITY[right.severity] ||
+            Number(!left.responsibleId) - Number(!right.responsibleId) ||
+            new Date(right.occurredAt).getTime() - new Date(left.occurredAt).getTime(),
+        ),
+    [anomalies, status, severity, postGuardFilterId],
   )
 
   const changeStatus = async (anomaly: DashboardAnomaly, next: AnomalyStatus) => {
@@ -89,7 +101,7 @@ export function AnomalyQueue({ anomalies, canUpdate, postFilterName, onOpen, onC
           <option value="MINEUR">Mineur</option>
           <option value="INFO">Info</option>
         </select>
-        {filtered.length > 3 && (
+        {filtered.length > 5 && (
           <button type="button" className={styles.moreLink} onClick={() => setShowAll((value) => !value)}>
             {showAll ? 'Réduire' : `Voir toutes (${filtered.length})`}
           </button>
@@ -107,7 +119,7 @@ export function AnomalyQueue({ anomalies, canUpdate, postFilterName, onOpen, onC
         </p>
       ) : (
         <div className={styles.anomalyList}>
-          {(showAll ? filtered : filtered.slice(0, 3)).map((anomaly) => (
+          {(showAll ? filtered : filtered.slice(0, 5)).map((anomaly) => (
             <article key={anomaly.id} className={`${styles.anomalyItem} ${anomaly.severity === 'CRITIQUE' ? styles.anomalyCritical : ''}`}>
               <div className={styles.anomalyHead}>
                 <div className={styles.anomalyBadges}>

@@ -8,12 +8,17 @@
 }
 
 .desktop {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
   width: 224px;
-  min-height: 100%;
+  max-height: 100vh;
   gap: 12px;
   padding: 14px 10px;
   border-right: 1px solid var(--color-border);
   background: #f8f9fa;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .header {

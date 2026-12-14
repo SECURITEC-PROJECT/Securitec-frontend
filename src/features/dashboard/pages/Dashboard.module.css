@@ -225,6 +225,16 @@
   gap: 6px;
 }
 
+.postsPage {
+  min-height: max(360px, calc(100vh - 220px));
+  gap: 12px;
+}
+
+.postsPage .postGrid {
+  flex: 1;
+  max-height: none;
+}
+
 .sectionHead {
   display: flex;
   align-items: flex-start;
@@ -390,16 +400,70 @@
   display: grid;
   flex: initial;
   min-height: 0;
-  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.95fr);
-  grid-template-rows: auto auto;
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: 12px;
   align-items: stretch;
 }
 
+.priorityPanel {
+  border-top: 3px solid var(--color-primary);
+}
+
+.prioritySummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px 0;
+}
+
+.priorityMetric {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 1px solid var(--color-border-soft);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 4px;
+  background: #f8fafc;
+}
+
+.priorityMetric span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.priorityMetric strong {
+  color: var(--color-primary);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.priorityMetricDanger {
+  border-left-color: var(--color-danger);
+}
+
+.priorityMetricDanger strong {
+  color: var(--color-danger);
+}
+
+.priorityMetricWarning {
+  border-left-color: var(--color-warning);
+}
+
+.priorityMetricWarning strong {
+  color: var(--color-warning);
+}
+
 .activityPanel {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  min-height: 430px;
+  min-height: 360px;
+}
+
+.activityPage {
+  min-height: max(480px, calc(100vh - 240px));
 }
 
 .panel {
@@ -697,7 +761,7 @@
   margin-left: auto;
   padding: 3px 8px;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--color-primary-soft);
   color: var(--color-primary);
   font: inherit;
@@ -1469,8 +1533,6 @@
   }
 
   .activityPanel {
-    grid-column: auto;
-    grid-row: auto;
     min-height: 360px;
   }
 
@@ -1525,6 +1587,10 @@
 
   .queueToolbar {
     flex-wrap: wrap;
+  }
+
+  .prioritySummary {
+    grid-template-columns: 1fr;
   }
 
   .sectionHead,
