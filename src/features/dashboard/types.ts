@@ -127,7 +127,6 @@ export interface DashboardOverview {
   posts: DashboardPost[]
   anomalies: DashboardAnomaly[]
   events: DashboardEvent[]
-  rejections: ImportRejection[]
   rejectionTotal: number
   agents: string[]
   users: { id: string; name: string }[]

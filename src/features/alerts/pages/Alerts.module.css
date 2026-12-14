@@ -7,6 +7,174 @@
   padding: 24px 16px 48px;
 }
 
+.pageDesktop {
+  --color-primary: #315d85;
+  --color-primary-end: #315d85;
+  --color-primary-soft: #e8eff6;
+  --color-primary-light: #9fb5ca;
+  --color-info: #315d85;
+  --color-success: #39805c;
+  --color-warning: #a96a16;
+  --color-danger: #b84242;
+  --color-danger-soft: #f8eaea;
+  --color-success-soft: #eaf3ed;
+  --color-neutral: #66717b;
+  --color-text: #202a35;
+  --color-muted: #5f6b77;
+  --color-border: #c8d0d8;
+  --color-border-soft: #dce2e8;
+  --color-surface: #fff;
+  --color-on-primary: #fff;
+  --color-bg: #f1f3f5;
+  --color-hover: #e9edf1;
+  --color-selected: #e4ecf4;
+  --gradient-primary: #315d85;
+  --gradient-secondary: #52836c;
+  --gradient-page: none;
+  --shadow-card: none;
+  --shadow-lift: none;
+  --radius-card: 4px;
+  --radius-control: 4px;
+  --font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0 0 24px;
+  color: var(--color-text);
+  font-family: var(--font-family);
+}
+
+.pageDesktop > :first-child {
+  margin-bottom: 0;
+}
+
+.pageDesktop .inlineButton,
+.pageDesktop .tabs,
+.pageDesktop .tab,
+.pageDesktop .tabCount,
+.pageDesktop .simulationBanner,
+.pageDesktop .bannerLink,
+.pageDesktop .kpiCard,
+.pageDesktop .filters,
+.pageDesktop .filterChip,
+.pageDesktop .filterChip span,
+.pageDesktop .selects select,
+.pageDesktop .dateField input,
+.pageDesktop .resetButton,
+.pageDesktop .alertList,
+.pageDesktop .settingsSection,
+.pageDesktop .ruleSetting,
+.pageDesktop .ruleSeverity,
+.pageDesktop .inlineField input,
+.pageDesktop .channelCard,
+.pageDesktop .primaryButton,
+.pageDesktop .logPanel,
+.pageDesktop .tableWrap,
+.pageDesktop .detailSide,
+.pageDesktop .detailActions,
+.pageDesktop .notificationItem {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.pageDesktop .tabs,
+.pageDesktop .filters,
+.pageDesktop .settingsSection,
+.pageDesktop .logPanel,
+.pageDesktop .alertList {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.pageDesktop .tabs {
+  gap: 2px;
+  padding: 3px;
+}
+
+.pageDesktop .tab {
+  padding: 8px 12px;
+}
+
+.pageDesktop .tabActive {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.pageDesktop .tabCount {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.pageDesktop .kpiCard {
+  border: 1px solid var(--color-border-soft);
+  border-left: 3px solid var(--kpi-tone);
+  background: var(--color-surface);
+}
+
+.pageDesktop .filters {
+  padding: 9px 10px;
+}
+
+.pageDesktop .filterChip,
+.pageDesktop .selects select,
+.pageDesktop .dateField input,
+.pageDesktop .resetButton {
+  min-height: 32px;
+}
+
+.pageDesktop .filterChip {
+  padding: 5px 8px;
+}
+
+.pageDesktop .alertHead {
+  background: #f3f5f7;
+  font-size: 11px;
+}
+
+.pageDesktop .alertRow {
+  transition: none;
+}
+
+.pageDesktop .alertRow:hover {
+  background: #f5f8fb;
+}
+
+.pageDesktop .alertDescription,
+.pageDesktop .alertMeta,
+.pageDesktop .alertDate,
+.pageDesktop .scanLine,
+.pageDesktop .settingsHead p,
+.pageDesktop .ruleSettingHead p,
+.pageDesktop .channelCard p,
+.pageDesktop .logSub {
+  font-size: 11px;
+}
+
+.pageDesktop .settingsSection {
+  gap: 12px;
+  padding: 14px;
+}
+
+.pageDesktop .ruleSetting,
+.pageDesktop .channelCard {
+  border-color: var(--color-border-soft);
+  background: #f8f9fa;
+}
+
+.pageDesktop .logTable th {
+  background: #f3f5f7;
+  font-size: 11px;
+}
+
+.pageDesktop .logTable {
+  font-size: 12px;
+}
+
+.pageDesktop .primaryButton {
+  border: 1px solid #284e70;
+}
+
 .inlineButton {
   width: auto !important;
   display: inline-flex;
