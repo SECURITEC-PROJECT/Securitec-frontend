@@ -618,6 +618,54 @@
   color: var(--color-on-primary);
 }
 
+.dashboardPanelDesktop {
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.dashboardPanelDesktop .summaryCard {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--color-border-soft);
+  border-left: 3px solid var(--color-primary);
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
+.dashboardPanelDesktop .summaryCard span {
+  font-size: 11px;
+}
+
+.dashboardPanelDesktop .summaryCard strong {
+  font-size: 19px;
+}
+
+.dashboardPanelDesktop .summaryDanger {
+  border-left-color: var(--color-danger);
+  background: var(--color-surface);
+}
+
+.dashboardPanelDesktop .summaryWarning {
+  border-left-color: var(--color-warning);
+}
+
+.dashboardPanelDesktop .summaryAttention {
+  border-left-color: #9a7a22;
+}
+
+.dashboardPanelDesktop .linkButton {
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+.dashboardPanelDesktop .alertListCompact .alertRow {
+  border-radius: 4px;
+  background: var(--color-surface);
+}
+
 /* -------------------------------------------------------------------------------------- Détail */
 
 .detailLayout {

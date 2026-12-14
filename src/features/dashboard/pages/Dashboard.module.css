@@ -23,16 +23,6 @@
   flex-shrink: 0;
 }
 
-.pageOverview .tabs,
-.pageOverview .overview {
-  --color-primary: #2563eb;
-  --color-primary-soft: #eff6ff;
-  --color-info: #2563eb;
-  --color-border-soft: #e7eaf0;
-  --shadow-card: 0 1px 3px rgb(15 23 42 / 6%);
-  --radius-card: 10px;
-}
-
 .pageStatus {
   display: flex;
   flex-direction: column;
@@ -47,15 +37,18 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
+  line-height: 1.25;
 }
 
 .subtitle {
-  margin: 0;
+  margin: 3px 0 0;
   color: var(--color-muted);
   font-size: 13px;
 }
@@ -145,14 +138,14 @@
   align-items: center;
   gap: 9px;
   min-width: 0;
-  padding: 9px 10px;
+  padding: 10px 11px;
   border-radius: var(--radius-card);
   border-left: 4px solid var(--kpi-tone);
   border-top: 1px solid var(--color-border-soft);
   border-right: 1px solid var(--color-border-soft);
   border-bottom: 1px solid var(--color-border-soft);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
 }
 
 .kpi_success {
@@ -192,7 +185,7 @@
   flex-shrink: 0;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: 3px;
   background: var(--kpi-soft);
   color: var(--kpi-tone);
 }
@@ -205,7 +198,7 @@
 
 .kpiLabel {
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.02em;
@@ -220,7 +213,7 @@
 
 .kpiHint {
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* ---------------------------------------------------------------------------------------- Sections */
@@ -241,13 +234,13 @@
 
 .sectionHead h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 16px;
 }
 
 .sectionHead p {
   margin: 2px 0 0;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .postGrid {
@@ -267,12 +260,12 @@
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border: 1px solid var(--color-border-soft);
   border-left: 3px solid var(--post-tone);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   color: var(--color-text);
   text-align: left;
   transition: transform 150ms ease-out, box-shadow 150ms ease-out;
@@ -351,7 +344,7 @@
   flex-wrap: wrap;
   gap: 5px 12px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .postStats {
@@ -417,7 +410,7 @@
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border-soft);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -433,13 +426,13 @@
 
 .panelHead h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .panelHead p {
   margin: 3px 0 0;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .panelBody {
@@ -499,19 +492,19 @@
   gap: 6px;
   padding: 4px 7px;
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--color-surface);
   color: var(--color-primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
 .filterChip span {
   padding: 0 5px;
-  border-radius: 999px;
+  border-radius: 3px;
   background: var(--color-primary-soft);
   color: var(--color-primary);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .filterChipActive {
@@ -530,7 +523,7 @@
   height: 29px;
   padding: 0 7px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 3px;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -555,7 +548,7 @@
 .anomalyItem {
   padding: 7px 8px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--color-surface);
 }
 
@@ -607,7 +600,7 @@
   flex-wrap: wrap;
   gap: 4px 12px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .anomalyFoot {
@@ -627,7 +620,7 @@
   align-items: center;
   gap: 12px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .anomalyFollow strong {
@@ -662,10 +655,10 @@
   align-self: center;
   padding: 5px 9px;
   border: 1px solid var(--color-border-soft);
-  border-radius: 7px;
+  border-radius: 3px;
   background: #fff;
   color: var(--color-primary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -742,7 +735,7 @@
   flex-shrink: 0;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }
@@ -777,7 +770,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 7px;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .feedHead time {
@@ -802,7 +795,7 @@
   flex-wrap: wrap;
   gap: 3px 9px;
   color: var(--color-muted);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 /* ------------------------------------------------------------------------------ Détail anomalie */
@@ -1406,6 +1399,51 @@
 
 .eventTable td:last-child {
   min-width: 280px;
+}
+
+/* Les panneaux restent distincts par leurs bordures, pas par des ombres ni de grands arrondis. */
+.tabPanel,
+.statCard,
+.reportFilters,
+.reportStat,
+.reportCard,
+.detailSide,
+.detailMeasure,
+.sourceBox,
+.commentItem,
+.filterChip,
+.moreLink,
+.searchField,
+.dateField input,
+.dateField select {
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.tabPanel,
+.reportCard {
+  border: 1px solid var(--color-border);
+}
+
+.statCard,
+.reportStat,
+.reportFilters {
+  border: 1px solid var(--color-border-soft);
+  border-left: 3px solid var(--color-info);
+  background: var(--color-surface);
+}
+
+.anomalyHead time,
+.feedToolbar,
+.feedHead time,
+.reportStamp,
+.eventTable th,
+.eventTable {
+  font-size: 11px;
+}
+
+.dayBar small {
+  font-size: 10px;
 }
 
 /* ------------------------------------------------------------------------------------- Responsive */

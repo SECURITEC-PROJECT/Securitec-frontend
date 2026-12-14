@@ -9,7 +9,7 @@ import type { AlertsResponse } from '../types'
 import styles from '../pages/Alerts.module.css'
 
 /** Vue condensée des alertes dans le tableau de bord : chiffres clés, dernières anomalies et accès à la gestion complète. */
-export function DashboardAlertsPanel({ siteId, canUpdate }: { siteId: string; canUpdate: boolean }) {
+export function DashboardAlertsPanel({ siteId, canUpdate, desktop = false }: { siteId: string; canUpdate: boolean; desktop?: boolean }) {
   const [data, setData] = useState<AlertsResponse | null>(null)
   const [error, setError] = useState('')
   const [detailId, setDetailId] = useState<string | null>(null)
@@ -44,7 +44,7 @@ export function DashboardAlertsPanel({ siteId, canUpdate }: { siteId: string; ca
   const open = (data?.alerts ?? []).filter((alert) => alert.status !== 'RESOLUE').slice(0, 8)
 
   return (
-    <div className={styles.dashboardPanel}>
+    <div className={`${styles.dashboardPanel} ${desktop ? styles.dashboardPanelDesktop : ''}`}>
       <div className={styles.dashboardSummary}>
         <div className={`${styles.summaryCard} ${styles.summaryDanger}`}>
           <span>Critiques</span>

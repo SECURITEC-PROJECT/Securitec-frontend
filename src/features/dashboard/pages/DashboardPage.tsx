@@ -103,8 +103,9 @@ export function DashboardPage() {
 
   return (
     <WorkspaceLayout
+      variant="desktop"
       sidebar={
-        <WorkspaceSidebar title="Tableau de bord" subtitle={site.name}>
+        <WorkspaceSidebar title="Tableau de bord" subtitle={site.name} variant="desktop">
           <nav aria-label="Sections du tableau de bord" data-print="hide">
             <FilterList
               items={[
@@ -193,7 +194,7 @@ export function DashboardPage() {
           </div>
         )}
 
-        {tab === 'alerts' && <DashboardAlertsPanel siteId={site.id} canUpdate={canUpdate} />}
+        {tab === 'alerts' && <DashboardAlertsPanel siteId={site.id} canUpdate={canUpdate} desktop />}
 
         {tab === 'rejections' && <RejectionsPanel siteId={site.id} onOpenReports={() => setTab('reports')} />}
 
