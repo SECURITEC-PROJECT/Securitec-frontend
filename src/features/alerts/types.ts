@@ -141,7 +141,10 @@ export interface AlertSettingsPayload {
   securityManagerIds: string[]
   roundTimes: string[]
   dailyEmailEnabled: boolean
+  inheritedDailyEmailEnabled: boolean
   dailyEmailHour: number
+  inheritedDailyEmailHour: boolean
+  dailyEmailRecipients: string[]
   nightStartHour: number
   nightEndHour: number
   whatsappFallbackMinutes: number
