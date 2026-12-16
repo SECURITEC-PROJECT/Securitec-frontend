@@ -45,7 +45,8 @@ export const fetchRowFileBlob = (sheetId: string, rowId: string, file: SheetFile
 // ---------------------------------------------------------------- Import Google Sheets
 
 /** Liste les onglets du Google Sheets collé dans le formulaire d'importation. */
-export const fetchGoogleSheetTabs = (url: string) => api<{ spreadsheetId: string; tabs: GoogleSheetTab[] }>(`/sheets/google-sheets/tabs?url=${encodeURIComponent(url)}`)
+export const fetchGoogleSheetTabs = (url: string, postId?: string) =>
+  api<{ spreadsheetId: string; tabs: GoogleSheetTab[]; existingCount: number }>(`/sheets/google-sheets/tabs?url=${encodeURIComponent(url)}${postId ? `&postId=${encodeURIComponent(postId)}` : ''}`)
 
 /** Importe uniquement les onglets sélectionnés dans la feuille de saisie existante. */
 export const importGoogleSheetTabs = async (sheetId: string, url: string, tabs: GoogleSheetTab[]) =>

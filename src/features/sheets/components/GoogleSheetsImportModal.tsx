@@ -71,6 +71,7 @@ export function GoogleSheetsImportModal(props: GoogleSheetsImportModalProps) {
 function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }: Omit<GoogleSheetsImportModalProps, 'open'>) {
   const [url, setUrl] = useState('')
   const [tabs, setTabs] = useState<GoogleSheetTab[]>()
+  const [existingCount, setExistingCount] = useState(0)
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [results, setResults] = useState<ImportedSheetResult[]>()
   const [loading, setLoading] = useState(false)
@@ -85,22 +86,30 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
 
   const loadTabs = async (event: FormEvent) => {
     event.preventDefault()
+    if (!selectedPostId) {
+      setError('Choisissez le poste de garde.')
+      return
+    }
     setLoading(true)
     setError('')
     setResults(undefined)
     try {
-      const loaded = await fetchGoogleSheetTabs(url.trim())
+      const loaded = await fetchGoogleSheetTabs(url.trim(), selectedPostId)
       setTabs(loaded.tabs)
-      // Toutes les feuilles sont proposées ; l'utilisateur décoche celles à ignorer.
+      setExistingCount(loaded.existingCount)
+      // Seuls les onglets qui ne sont pas encore présents dans ce poste sont proposés.
       setSelected(new Set(loaded.tabs.map((tab) => tab.title)))
       if (loaded.tabs.length === 0) {
         setStep('import')
-        setError('Ce Google Sheets ne contient aucune feuille.')
+        setError(loaded.existingCount > 0
+          ? 'Toutes les feuilles de ce Google Sheets existent déjà dans ce poste.'
+          : 'Ce Google Sheets ne contient aucune feuille.')
       } else {
         setStep('select')
       }
     } catch (failure) {
       setTabs(undefined)
+      setExistingCount(0)
       setSelected(new Set())
       setError(failure instanceof Error ? failure.message : 'Lecture du Google Sheets impossible.')
     } finally {
@@ -240,7 +249,7 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
           <Button variant="outline" onClick={onClose}>
             Fermer
           </Button>
-          <Button variant="secondary" onClick={() => setResults(undefined)}>
+          <Button variant="secondary" onClick={() => { setResults(undefined); setTabs(undefined); setExistingCount(0); setSelected(new Set()); setError(''); setStep('import') }}>
             Importer d’autres feuilles
           </Button>
         </div>
@@ -297,6 +306,7 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
             className={styles.changeDocument}
             onClick={() => {
               setTabs(undefined)
+              setExistingCount(0)
               setSelected(new Set())
               setError('')
               setStep('import')
@@ -333,8 +343,9 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
         <>
           <div className={styles.listHead}>
             <strong className={styles.listTitle}>
-              {tabs.length} feuille{tabs.length > 1 ? 's' : ''} trouvée{tabs.length > 1 ? 's' : ''}
+              {tabs.length} nouvelle{tabs.length > 1 ? 's' : ''} feuille{tabs.length > 1 ? 's' : ''} disponible{tabs.length > 1 ? 's' : ''}
             </strong>
+            {existingCount > 0 && <span className={styles.hint}>{existingCount} feuille{existingCount > 1 ? 's' : ''} déjà présente{existingCount > 1 ? 's' : ''} dans ce poste masquée{existingCount > 1 ? 's' : ''}.</span>}
             <div className={styles.listActions}>
               <button type="button" className={styles.link} onClick={() => setSelected(new Set(tabs.map((tab) => tab.title)))} disabled={selected.size === tabs.length}>
                 Tout sélectionner <span>({tabs.length})</span>
