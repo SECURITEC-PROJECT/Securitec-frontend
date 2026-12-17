@@ -118,7 +118,12 @@ export function DashboardPage() {
     : overview?.kpis
   const reportDate = overview?.events[0]?.occurredAt ? inputDate(overview.events[0].occurredAt) : undefined
 
-  if (!overview && !error) return <p className={styles.pageStatus}>Chargement du tableau de bord...</p>
+  if (!overview && !error) return (
+    <div className={styles.pageStatus} role="status" aria-live="polite">
+      <span className={styles.loader} aria-hidden="true" />
+      <p>Chargement du tableau de bord...</p>
+    </div>
+  )
   if (error && !overview) {
     return (
       <div className={styles.pageStatus}>

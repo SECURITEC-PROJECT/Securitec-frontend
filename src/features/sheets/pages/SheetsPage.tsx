@@ -81,8 +81,9 @@ export function SheetsPage() {
         }}
       />
       <div className={styles.sheetToolbar} data-print="hide">
-        <button type="button" className={styles.toolLink} onClick={() => setImporting(true)}>
-          ⤓ Importer un Google Sheets
+        <button type="button" className={styles.importButton} onClick={() => setImporting(true)} title="Importer des onglets depuis Google Sheets">
+          <Icon name="table" size={18} />
+          <span>Importer depuis Google Sheets</span>
         </button>
       </div>
       {[...byPost.entries()].map(([postName, list]) => (
