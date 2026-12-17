@@ -8,6 +8,8 @@ export interface AppNotification {
   /** Page à ouvrir (la feuille concernée), absente si l'utilisateur ne peut pas l'ouvrir. */
   link: string | null
   reportId: string | null
+  /** Identifiant de l'alerte liée, lorsqu'il s'agit d'une notification automatique. */
+  alertId: string | null
   /** Vrai si l'utilisateur peut transmettre ce signalement à son propre supérieur. */
   canEscalate: boolean
   /** Signalement ouvert (« À traiter ») ou traité ; absent pour une notification sans signalement. */
