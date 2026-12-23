@@ -45,7 +45,7 @@ function setupTriggers() {
 function config() {
   const properties = PropertiesService.getScriptProperties();
   return {
-    apiBaseUrl: properties.getProperty('API_BASE_URL') || 'https://votre-domaine/api',
+    apiBaseUrl: properties.getProperty('API_BASE_URL') || 'https://securitec-backend.onrender.com/api',
     syncKey: properties.getProperty('SYNC_KEY') || '',
     sheetId: properties.getProperty('SECURITEC_SHEET_ID') || '',
     sheetMap: JSON.parse(properties.getProperty('SHEET_SYNC_MAP') || '{}'),
@@ -95,7 +95,7 @@ function getSyncTarget(cfg, sheetId) {
     headers: { 'x-securitec-sync-key': cfg.syncKey },
     muteHttpExceptions: true,
   })
-  if (response.getResponseCode() >= 300) throw new Error(`Erreur SECURITEC ${response.getResponseCode()}: ${response.getContentText()}`)
+  if (response.getResponseCode() >= 300) throw new Error(`Erreur SECURITEC ${response.getResponseCode()} (feuille ${sheetId}): ${response.getContentText()}`)
   return JSON.parse(response.getContentText())
 }
 
@@ -105,7 +105,10 @@ function validateSyncTarget(cfg, sourceSheet, sheetId) {
     throw new Error(`Mauvaise destination : l’onglet Google « ${sourceSheet.getName()} » ne correspond pas à la feuille SECURITEC « ${target.sheetName} ». Vérifiez SECURITEC_SHEET_ID.`)
   }
   const sourceHeaders = new Set(headersAndHeaderRow(sourceSheet).headers.map(normalizeHeader).filter(Boolean))
-  const missing = (target.headers || []).filter((header) => !sourceHeaders.has(normalizeHeader(header)))
+  // Seuls les en-têtes obligatoires bloquent : les colonnes facultatives absentes de l’onglet restent simplement vides.
+  // Si le backend ne fournit pas requiredHeaders (ancienne version), on ne bloque pas ici : la validation des colonnes obligatoires se fait à l’enregistrement de chaque ligne.
+  const requiredHeaders = Array.isArray(target.requiredHeaders) ? target.requiredHeaders : []
+  const missing = requiredHeaders.filter((header) => !sourceHeaders.has(normalizeHeader(header)))
   if (missing.length) throw new Error(`En-têtes absents dans Google Sheets : ${missing.join(', ')}. Aucune ligne n’a été envoyée.`)
   return target
 }
@@ -191,7 +194,13 @@ function reconcileGoogleSheets() {
     const cfg = config()
     if (!cfg.syncKey) throw new Error('Configurez SYNC_KEY dans les propriétés du script.')
     let sent = 0
-    for (const sheet of getSpreadsheet().getSheets()) sent += syncSheetToApp(cfg, sheet, false)
+    for (const sheet of getSpreadsheet().getSheets()) {
+      try {
+        sent += syncSheetToApp(cfg, sheet, false)
+      } catch (error) {
+        Logger.log(`Onglet « ${sheet.getName()} » ignoré : ${error.message}`)
+      }
+    }
     Logger.log(`${sent} ligne(s) vérifiée(s)/envoyée(s) vers SECURITEC.`)
   } finally { lock.releaseLock() }
 }
@@ -227,7 +236,13 @@ function syncExistingRowsToApp() {
     const cfg = config()
     if (!cfg.syncKey || (!cfg.sheetId && Object.keys(cfg.sheetMap).length === 0)) throw new Error('Configurez SYNC_KEY et SHEET_SYNC_MAP dans les propriétés du script.')
     let synced = 0
-    for (const sheet of getSpreadsheet().getSheets()) synced += syncSheetToApp(cfg, sheet, true)
+    for (const sheet of getSpreadsheet().getSheets()) {
+      try {
+        synced += syncSheetToApp(cfg, sheet, true)
+      } catch (error) {
+        Logger.log(`Onglet « ${sheet.getName()} » ignoré : ${error.message}`)
+      }
+    }
     Logger.log(`${synced} ligne(s) resynchronisée(s) vers SECURITEC.`)
   } finally {
     lock.releaseLock()
@@ -260,22 +275,32 @@ function syncFromApp() {
     properties.setProperty('SYNC_FROM_APP', '1')
     try {
       // Priorité Google Sheets en cas de conflit : importer d’abord les changements non rapprochés.
-      for (const candidate of spreadsheet.getSheets()) syncSheetToApp(cfg, candidate, false)
-      for (const [gid, sheetId] of mappedTabs) {
-        const data = getSyncTarget(cfg, sheetId)
-        const sheet = gid ? spreadsheet.getSheets().find((candidate) => String(candidate.getSheetId()) === String(gid)) : spreadsheet.getSheetByName(data.sheetName)
-        if (!sheet) throw new Error(`Onglet Google introuvable pour « ${data.sheetName} » (gid ${gid}).`)
-        if (normalizeHeader(sheet.getName()) !== normalizeHeader(data.sheetName)) throw new Error(`L’onglet « ${sheet.getName()} » ne correspond pas à « ${data.sheetName} »; vérifiez SHEET_SYNC_MAP.`)
-        const width = data.headers.length
-        if (width === 0) continue
-        sheet.clearContents()
-        sheet.getRange(1, 1, 1, width).setValues([data.headers])
-        if (data.rows.length > 0) sheet.getRange(2, 1, data.rows.length, width).setValues(data.rows)
-        if (data.rowIds?.length) {
-          const rowsToMark = data.rowIds.map((rowId, index) => ({ rowId, rowIndex: index + 2 }))
-          syncPost(cfg, `/google-sheets-sync/${encodeURIComponent(sheetId)}/mark`, { gid: String(sheet.getSheetId()), sheetName: sheet.getName(), rows: rowsToMark })
+      for (const candidate of spreadsheet.getSheets()) {
+        try {
+          syncSheetToApp(cfg, candidate, false)
+        } catch (error) {
+          Logger.log(`Onglet « ${candidate.getName()} » ignoré : ${error.message}`)
         }
-        saveSheetSnapshot(sheet, headersAndHeaderRow(sheet))
+      }
+      for (const [gid, sheetId] of mappedTabs) {
+        try {
+          const data = getSyncTarget(cfg, sheetId)
+          const sheet = gid ? spreadsheet.getSheets().find((candidate) => String(candidate.getSheetId()) === String(gid)) : spreadsheet.getSheetByName(data.sheetName)
+          if (!sheet) throw new Error(`Onglet Google introuvable pour « ${data.sheetName} » (gid ${gid}).`)
+          if (normalizeHeader(sheet.getName()) !== normalizeHeader(data.sheetName)) throw new Error(`L’onglet « ${sheet.getName()} » ne correspond pas à « ${data.sheetName} »; vérifiez SHEET_SYNC_MAP.`)
+          const width = data.headers.length
+          if (width === 0) continue
+          sheet.clearContents()
+          sheet.getRange(1, 1, 1, width).setValues([data.headers])
+          if (data.rows.length > 0) sheet.getRange(2, 1, data.rows.length, width).setValues(data.rows)
+          if (data.rowIds?.length) {
+            const rowsToMark = data.rowIds.map((rowId, index) => ({ rowId, rowIndex: index + 2 }))
+            syncPost(cfg, `/google-sheets-sync/${encodeURIComponent(sheetId)}/mark`, { gid: String(sheet.getSheetId()), sheetName: sheet.getName(), rows: rowsToMark })
+          }
+          saveSheetSnapshot(sheet, headersAndHeaderRow(sheet))
+        } catch (error) {
+          Logger.log(`Association ${gid || 'SECURITEC_SHEET_ID'} → ${sheetId} ignorée : ${error.message}`)
+        }
       }
     } finally {
       properties.deleteProperty('SYNC_FROM_APP')

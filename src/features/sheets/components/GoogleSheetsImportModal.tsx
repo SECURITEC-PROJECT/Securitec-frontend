@@ -172,10 +172,14 @@ function GoogleSheetsImportForm({ sheetId, sheets, posts, onClose, onImported }:
       let script = await response.text()
       if (sheetId) {
         const setup = await fetchGoogleSheetsSyncSetup(sheetId, BASE_URL)
+        const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(setup.apiBaseUrl)
         script = script
-          .replace("properties.getProperty('API_BASE_URL') || 'https://votre-domaine/api'", `(${JSON.stringify(setup.apiBaseUrl)})`)
           .replace("properties.getProperty('SYNC_KEY') || ''", `(${JSON.stringify(setup.syncKey)})`)
           .replace("properties.getProperty('SECURITEC_SHEET_ID') || ''", `(${JSON.stringify(setup.sheetId)})`)
+        // Depuis un poste local, on conserve l'URL publique par défaut du script : Google ne peut pas joindre localhost.
+        if (!isLocalApi) {
+          script = script.replace("properties.getProperty('API_BASE_URL') || 'https://securitec-backend.onrender.com/api'", `(${JSON.stringify(setup.apiBaseUrl)})`)
+        }
       }
       await navigator.clipboard.writeText(script)
       setCopied(true)
