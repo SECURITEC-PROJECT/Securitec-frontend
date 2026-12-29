@@ -12,6 +12,7 @@ interface WorkspaceSidebarProps {
   title: string
   subtitle?: string
   children: ReactNode
+  variant?: 'default' | 'desktop'
 }
 
 const storageKey = (userId: string, scope: string) => `securitec.sidebar.${userId}.${scope}`
@@ -31,7 +32,7 @@ export function WorkspaceSidebar(props: WorkspaceSidebarProps) {
   return <ConfigurableSidebar key={scope} scope={scope} {...props} />
 }
 
-function ConfigurableSidebar({ scope, title, subtitle, children }: WorkspaceSidebarProps & { scope: string }) {
+function ConfigurableSidebar({ scope, title, subtitle, children, variant = 'default' }: WorkspaceSidebarProps & { scope: string }) {
   const { user } = useAuth()
   const siteId = useOutletContext<SiteContext | undefined>()?.site.id
   const key = storageKey(user?.id ?? 'anonyme', scope)
@@ -68,7 +69,7 @@ function ConfigurableSidebar({ scope, title, subtitle, children }: WorkspaceSide
   )
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${variant === 'desktop' ? styles.desktop : ''}`}>
       <div className={styles.header}>
         {siteId ? <SiteLogo siteId={siteId} size={32} /> : <Logo size={32} />}
         <div className={styles.heading}>

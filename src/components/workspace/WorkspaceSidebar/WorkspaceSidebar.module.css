@@ -7,6 +7,20 @@
   padding: 10px;
 }
 
+.desktop {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  width: 224px;
+  max-height: 100vh;
+  gap: 12px;
+  padding: 14px 10px;
+  border-right: 1px solid var(--color-border);
+  background: #f8f9fa;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .header {
   display: flex;
   align-items: center;
@@ -23,9 +37,17 @@
   font-size: 15px;
 }
 
+.desktop .title {
+  font-size: 14px;
+}
+
 .subtitle {
   font-size: 12px;
   color: var(--color-muted);
+}
+
+.desktop .subtitle {
+  font-size: 12px;
 }
 
 .customize {

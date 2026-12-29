@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { PageHeader } from '../../../components/layout/PageHeader'
 import { useCurrentSite } from '../../../components/layout/SiteLayout/useCurrentSite'
 import { usePrintTitle } from '../../../components/layout/PrintHeader'
-import { Badge, Button, Icon } from '../../../components/ui'
+import { Badge, Icon } from '../../../components/ui'
+import { ActionList, FilterList, WorkspaceLayout, WorkspaceSidebar } from '../../../components/workspace'
 import { useAuth, usePermissions } from '../../../features/auth'
 import { formatDateTime } from '../../dashboard/utils/format'
 import { AlertDetailModal } from '../components/AlertDetailModal'
@@ -114,47 +115,40 @@ export function AlertsPage() {
   const today = new Date()
 
   return (
-    <div className={styles.page}>
-      <PageHeader
-        title="Alertes et surveillance"
-        subtitle={`Détection automatique des anomalies de ${site.name} : postes non pris, rondes, silences, incidents et rejets d’import.`}
-        actions={
-          <>
-            <Button variant="outline" className={styles.inlineButton} onClick={() => load(true)} disabled={loading}>
-              <Icon name="history" size={16} /> Actualiser
-            </Button>
-            {canConfigure && (
-              <Button variant="outline" className={styles.inlineButton} onClick={scan} disabled={scanning}>
-                <Icon name="shield" size={16} /> {scanning ? 'Détection...' : 'Lancer une détection'}
-              </Button>
-            )}
-            <Button variant="outline" className={styles.inlineButton} onClick={() => window.print()}>
-              <Icon name="print" size={16} /> Imprimer
-            </Button>
-          </>
-        }
-      />
-
-      <div className={styles.tabs} role="tablist" aria-label="Vues des alertes" data-print="hide">
-        {[
-          { value: 'alerts' as const, label: 'Alertes', icon: 'bell' as const, count: summary?.open ?? 0 },
-          { value: 'log' as const, label: 'Journal des notifications', icon: 'send' as const, count: 0 },
-          { value: 'settings' as const, label: 'Paramètres', icon: 'settings' as const, count: 0 },
-        ].map((entry) => (
-          <button
-            key={entry.value}
-            type="button"
-            role="tab"
-            aria-selected={tab === entry.value}
-            className={`${styles.tab} ${tab === entry.value ? styles.tabActive : ''}`}
-            onClick={() => setTab(entry.value)}
-          >
-            <Icon name={entry.icon} size={16} />
-            {entry.label}
-            {entry.count > 0 && <span className={styles.tabCount}>{entry.count}</span>}
-          </button>
-        ))}
-      </div>
+    <WorkspaceLayout
+      variant="desktop"
+      sidebar={
+        <WorkspaceSidebar title="Alertes et surveillance" subtitle={site.name} variant="desktop">
+          <nav aria-label="Sections des alertes" data-print="hide">
+            <FilterList
+              items={[
+                { key: 'alerts', label: 'Alertes', count: summary?.open ?? 0 },
+                { key: 'log', label: 'Journal des notifications' },
+                { key: 'settings', label: 'Paramètres' },
+              ]}
+              value={tab}
+              onChange={setTab}
+            />
+          </nav>
+          <div data-print="hide">
+            <ActionList
+              actions={[
+                { icon: 'history', color: 'var(--color-info)', label: loading ? 'Actualisation...' : 'Actualiser', onClick: () => void load(true) },
+                ...(canConfigure
+                  ? [{ icon: 'shield' as const, color: 'var(--color-warning)', label: scanning ? 'Détection...' : 'Lancer une détection', onClick: scanning ? undefined : scan }]
+                  : []),
+                { icon: 'print', color: 'var(--color-muted)', label: 'Imprimer', onClick: () => window.print() },
+              ]}
+            />
+          </div>
+        </WorkspaceSidebar>
+      }
+    >
+      <div className={`${styles.page} ${styles.pageDesktop}`}>
+        <PageHeader
+          title={tab === 'alerts' ? 'Alertes' : tab === 'log' ? 'Journal des notifications' : 'Paramètres des alertes'}
+          subtitle={`Détection automatique des anomalies de ${site.name} : postes non pris, rondes, silences, incidents et rejets d’import.`}
+        />
 
       {error && <p className={styles.inlineError}>{error}</p>}
       {notice && <p className={styles.notice}>{notice}</p>}
@@ -266,7 +260,8 @@ export function AlertsPage() {
         onClose={() => setDetailId(null)}
         onChanged={() => load(true)}
       />
-    </div>
+      </div>
+    </WorkspaceLayout>
   )
 }
 

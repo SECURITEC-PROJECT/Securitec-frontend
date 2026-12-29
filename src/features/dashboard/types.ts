@@ -1,4 +1,4 @@
-export type DashboardTab = 'overview' | 'alerts' | 'rejections' | 'reports'
+export type DashboardTab = 'overview' | 'posts' | 'activity' | 'alerts' | 'rejections' | 'reports'
 export type ReportPeriod = 'daily' | 'weekly' | 'monthly'
 export type AnomalySeverity = 'INFO' | 'MINEUR' | 'MAJEUR' | 'CRITIQUE'
 export type AnomalyStatus = 'NOUVELLE' | 'PRISE_EN_CHARGE' | 'RESOLUE'
@@ -127,7 +127,6 @@ export interface DashboardOverview {
   posts: DashboardPost[]
   anomalies: DashboardAnomaly[]
   events: DashboardEvent[]
-  rejections: ImportRejection[]
   rejectionTotal: number
   agents: string[]
   users: { id: string; name: string }[]

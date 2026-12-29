@@ -47,19 +47,25 @@
 .sheetCard {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   padding: 14px;
   border-radius: var(--radius-card);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
+}
+
+.sheetCardLink {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
   color: inherit;
   text-decoration: none;
   transition: transform 150ms ease-out, box-shadow 150ms ease-out;
 }
 
-.sheetCard:hover {
+.sheetCardLink:hover {
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lift);
 }
 
 .sheetName {
@@ -68,6 +74,17 @@
 
 .sheetCard small {
   color: var(--color-muted);
+}
+
+.copySheetId {
+  align-self: flex-start;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-info);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .sheetToolbar {
@@ -101,3 +118,27 @@
   text-decoration: none;
   cursor: pointer;
 }
+
+.importButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 5px 14px rgba(121,57,184,.18);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.importButton:hover {
+  background: var(--color-primary-dark, #642a96);
+  box-shadow: 0 7px 18px rgba(121,57,184,.24);
+  transform: translateY(-1px);
+}
+.importButton:active { transform: translateY(0); }
+.importButton:focus-visible { outline: 3px solid var(--color-primary-light); outline-offset: 2px; }

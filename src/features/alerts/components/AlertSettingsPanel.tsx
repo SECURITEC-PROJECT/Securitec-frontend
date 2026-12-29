@@ -34,6 +34,7 @@ export function AlertSettingsPanel({ siteId, isAdmin, canConfigure, onSettingsSa
   const [globalSettings, setGlobalSettings] = useState<GlobalAlertSettings | null>(null)
   const [form, setForm] = useState<AlertSettingsPayload | null>(null)
   const [roundTimesText, setRoundTimesText] = useState('')
+  const [dailyEmailRecipientsText, setDailyEmailRecipientsText] = useState('')
   const [saving, setSaving] = useState(false)
   const [savingGlobal, setSavingGlobal] = useState(false)
   const [error, setError] = useState('')
@@ -51,6 +52,7 @@ export function AlertSettingsPanel({ siteId, isAdmin, canConfigure, onSettingsSa
         setLoaded(response)
         setForm(response.settings)
         setRoundTimesText(response.settings.roundTimes.join(', '))
+        setDailyEmailRecipientsText(response.settings.dailyEmailRecipients.join(', '))
       } catch (failure) {
         if (!cancelled) setError(failure instanceof Error ? failure.message : 'Chargement des paramètres impossible.')
       }
@@ -97,6 +99,9 @@ export function AlertSettingsPanel({ siteId, isAdmin, canConfigure, onSettingsSa
         supervisorIds: form.supervisorIds,
         securityManagerIds: form.securityManagerIds,
         roundTimes: roundTimesText.split(',').map((time) => time.trim()).filter((time) => /^\d{2}:\d{2}$/.test(time)),
+        dailyEmailEnabled: form.inheritedDailyEmailEnabled ? 'inherit' : form.dailyEmailEnabled,
+        dailyEmailHour: form.inheritedDailyEmailHour ? 'inherit' : form.dailyEmailHour,
+        dailyEmailRecipients: dailyEmailRecipientsText.split(/[;,\n]/).map((address) => address.trim()).filter(Boolean),
       })
       setNotice('Paramètres du site enregistrés. Ils s’appliquent au prochain scan (toutes les 5 minutes).')
       onSettingsSaved()
@@ -150,6 +155,52 @@ export function AlertSettingsPanel({ siteId, isAdmin, canConfigure, onSettingsSa
           </div>
           <Switch label="Mode simulation" state={form.simulationMode ? 'on' : 'off'} onChange={() => patch({ simulationMode: !form.simulationMode })} disabled={!canConfigure} />
         </div>
+      </section>
+
+      <section className={styles.settingsSection}>
+        <div className={styles.settingsHead}>
+          <div>
+            <h3>Récapitulatif quotidien de ce site</h3>
+            <p>Les adresses et l’horaire sont indépendants pour chaque site. Les adresses doivent être séparées par une virgule, un point-virgule ou un retour à la ligne.</p>
+          </div>
+        </div>
+        <div className={styles.inlineFields}>
+          <Checkbox
+            label="Utiliser l’activation globale"
+            checked={form.inheritedDailyEmailEnabled}
+            disabled={!canConfigure}
+            onChange={() => patch({ inheritedDailyEmailEnabled: !form.inheritedDailyEmailEnabled })}
+          />
+          <Switch
+            label="Envoyer le récapitulatif pour ce site"
+            state={form.dailyEmailEnabled ? 'on' : 'off'}
+            onChange={() => patch({ dailyEmailEnabled: !form.dailyEmailEnabled })}
+            disabled={!canConfigure || form.inheritedDailyEmailEnabled}
+          />
+          <Checkbox
+            label="Utiliser l’heure globale"
+            checked={form.inheritedDailyEmailHour}
+            disabled={!canConfigure}
+            onChange={() => patch({ inheritedDailyEmailHour: !form.inheritedDailyEmailHour })}
+          />
+          <TextField
+            label="Heure d’envoi (heure de Madagascar)"
+            type="number"
+            min={0}
+            max={23}
+            value={form.dailyEmailHour}
+            disabled={!canConfigure || form.inheritedDailyEmailHour}
+            onChange={(event) => patch({ dailyEmailHour: asNumber(event.target.value, 7) })}
+          />
+        </div>
+        <TextArea
+          label="Adresses e-mail destinataires"
+          value={dailyEmailRecipientsText}
+          disabled={!canConfigure}
+          onChange={(event) => setDailyEmailRecipientsText(event.target.value)}
+          placeholder="exemple@star.mg, securite@socolait.mg"
+        />
+        <p className={styles.muted}>Aucune adresse configurée signifie qu’aucun e-mail ne sera envoyé pour ce site. L’expéditeur SMTP reste celui configuré pour l’application.</p>
       </section>
 
       <section className={styles.settingsSection}>
@@ -306,7 +357,7 @@ export function AlertSettingsPanel({ siteId, isAdmin, canConfigure, onSettingsSa
           <div className={styles.settingsHead}>
             <div>
               <h3>Réglages globaux</h3>
-              <p>Anti-spam, escalade, récapitulatif quotidien et veille nocturne. Ils s’appliquent à tous les sites, sauf remplacement local.</p>
+              <p>Valeurs par défaut pour les sites qui n’ont pas défini leur propre activation ou heure de récapitulatif.</p>
             </div>
             <Switch
               label="Mode simulation global"

@@ -13,9 +13,58 @@
   gap: 12px;
 }
 
+.desktop {
+  --color-primary: #315d85;
+  --color-primary-end: #315d85;
+  --color-primary-soft: #e8eff6;
+  --color-primary-light: #9fb5ca;
+  --color-info: #315d85;
+  --color-success: #39805c;
+  --color-warning: #a96a16;
+  --color-danger: #b84242;
+  --color-danger-soft: #f8eaea;
+  --color-success-soft: #eaf3ed;
+  --color-neutral: #66717b;
+  --color-text: #202a35;
+  --color-muted: #5f6b77;
+  --color-border: #c8d0d8;
+  --color-border-soft: #dce2e8;
+  --color-surface: #fff;
+  --color-on-primary: #fff;
+  --color-bg: #f1f3f5;
+  --color-hover: #e9edf1;
+  --color-selected: #e4ecf4;
+  --gradient-primary: #315d85;
+  --gradient-secondary: #52836c;
+  --gradient-page: none;
+  --shadow-card: none;
+  --shadow-lift: none;
+  --radius-card: 4px;
+  --radius-control: 4px;
+  --font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  align-items: stretch;
+  gap: 0;
+  min-height: 100%;
+  padding: 0;
+  background: var(--color-bg);
+}
+
+.desktop > .main {
+  padding: 16px 18px 24px;
+}
+
 @media (max-width: 1100px) {
   .layout {
     flex-wrap: wrap;
+  }
+
+  .desktop {
+    gap: 0;
+    min-height: auto;
+  }
+
+  .desktop > .main {
+    padding: 14px;
   }
 }
 
