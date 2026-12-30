@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchNotifications } from '../services/notifications'
 import type { NotificationsData } from '../types'
 import { BASE_URL, getToken } from '../../../lib/api'
-import { playNotificationSound } from '../lib/notificationSound'
+import { playNotificationSound, unlockNotificationSound } from '../lib/notificationSound'
 
 const POLL_MS = 30_000
 const EMPTY: NotificationsData = { unread: 0, escalateTo: null, notifications: [] }
@@ -51,8 +51,8 @@ export function useNotifications() {
             const frames = buffer.split('\n\n')
             buffer = frames.pop() ?? ''
             if (frames.some((frame) => frame.includes('event: notifications'))) {
+              // refresh() joue le son si le nombre de non-lues augmente.
               void refresh()
-              playNotificationSound()
             }
           }
         }
@@ -62,17 +62,24 @@ export function useNotifications() {
       if (!stopped) reconnectTimer = window.setTimeout(connect, 3_000)
     }
 
-    void refresh()
+    const unlock = () => void unlockNotificationSound()
+    window.addEventListener('pointerdown', unlock, { once: true })
+    window.addEventListener('keydown', unlock, { once: true })
+
+    const initial = window.setTimeout(() => void refresh(), 0)
     void connect()
     const tick = () => document.visibilityState === 'visible' && void refresh()
     const timer = window.setInterval(tick, POLL_MS)
     window.addEventListener('focus', tick)
     return () => {
       stopped = true
+      window.clearTimeout(initial)
       controller?.abort()
       if (reconnectTimer) window.clearTimeout(reconnectTimer)
       window.clearInterval(timer)
       window.removeEventListener('focus', tick)
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
     }
   }, [refresh])
 
